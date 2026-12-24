@@ -73,7 +73,7 @@ async function loadPublicInfo(){
   const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY}});
   if(!response.ok)throw new Error("No se pudo consultar la información pública.");
   const data=await response.json(), r=data.raffle;
-  document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);
+  document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
   document.getElementById("drawDateLong").textContent=dateLong(r.draw_date);
   document.getElementById("ticketPrice").textContent=formatCOP(r.ticket_price_cop)+" COP";
   document.getElementById("prizeAmount").textContent=formatCOP(r.prize_amount_cop);
@@ -85,7 +85,7 @@ async function loadPublicInfo(){
  }catch(error){msg.textContent="No fue posible cargar los datos actuales. Recarga la página más tarde.";console.error(error)}
 }
 const adminPanel=document.getElementById("adminPanel"), adminMessage=document.getElementById("adminMessage");
-document.getElementById("adminToggle").addEventListener("click",()=>{adminPanel.hidden=!adminPanel.hidden;if(!adminPanel.hidden)adminPanel.scrollIntoView({behavior:"smooth",block:"center"})});
+document.getElementById("adminToggle").addEventListener("click",()=>{adminPanel.hidden=!adminPanel.hidden;if(!adminPanel.hidden)adminPanel.scrollIntoView({behavior:"smooth",block:"center"})});if(location.hash==="#admin"){adminPanel.hidden=false;}
 function showAdminMessage(text){adminMessage.textContent=text}
 async function refreshAdmin(){
  const {data:{session}}=await supabaseClient.auth.getSession();

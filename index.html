@@ -85,8 +85,17 @@
 </div>
 <p class="muted admin-table-hint">Selecciona una fila para consultar el detalle del número.</p>
 </section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
-<div class="field" style="margin-top:20px"><label for="newDrawDate">Nueva fecha del sorteo</label><input id="newDrawDate" type="date"></div>
-<button class="disabled-btn" id="saveDrawDate" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar nueva fecha</button>
+<h4 style="margin-top:22px">Configuración de la rifa</h4>
+<p class="muted">Los 100 números (00–99) son fijos. Los cambios se aplican a las nuevas reservas; los pagos ya registrados conservan su importe.</p>
+<div class="form-grid">
+<div class="field"><label for="newTicketPrice">Precio por número (COP)</label><input id="newTicketPrice" type="number" min="1" max="100000000" step="1000" inputmode="numeric"></div>
+<div class="field"><label for="newPrizeAmount">Valor del premio (COP)</label><input id="newPrizeAmount" type="number" min="1" max="1000000000" step="1000" inputmode="numeric"></div>
+<div class="field"><label for="newDrawDate">Fecha del sorteo</label><input id="newDrawDate" type="date"></div>
+<div class="field"><label for="newDrawSource">Lotería o método del sorteo</label><input id="newDrawSource" type="text" maxlength="120"></div>
+<div class="field"><label for="newOrganizerName">Nombre del organizador</label><input id="newOrganizerName" type="text" maxlength="120"></div>
+<div class="field"><label for="newOrganizerPhone">Teléfono de contacto</label><input id="newOrganizerPhone" type="tel" maxlength="20"></div>
+</div>
+<button class="disabled-btn" id="saveRaffleSettings" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar configuración</button>
 <button class="disabled-btn" id="adminSignOut" type="button" style="margin-top:8px">Cerrar sesión administrativa</button>
 </div>
 <p id="adminMessage" role="status" aria-live="polite"></p>
@@ -233,7 +242,7 @@ async function loadPublicInfo(){
   const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY}});
   if(!response.ok)throw new Error("No se pudo consultar la información pública.");
   const data=await response.json(), r=data.raffle;
-  document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
+  document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
   reservationsEnabled=data.reservations_enabled===true;
   document.getElementById("name").disabled=!reservationsEnabled;
   document.getElementById("phone").disabled=!reservationsEnabled;
@@ -311,17 +320,27 @@ document.getElementById("showPasswordSetup").addEventListener("click",()=>{
  const panel=document.getElementById("passwordSetupPanel");panel.hidden=!panel.hidden;
  if(!panel.hidden)document.getElementById("adminSetupToken").focus();
 });
-document.getElementById("saveDrawDate").addEventListener("click",async()=>{
- const button=document.getElementById("saveDrawDate"), drawDate=document.getElementById("newDrawDate").value;
- if(!drawDate){showAdminMessage("Selecciona una fecha.");return}
+document.getElementById("saveRaffleSettings").addEventListener("click",async()=>{
+ const button=document.getElementById("saveRaffleSettings");
+ const payload={
+  ticket_price_cop:Number(document.getElementById("newTicketPrice").value),
+  prize_amount_cop:Number(document.getElementById("newPrizeAmount").value),
+  draw_date:document.getElementById("newDrawDate").value,
+  draw_source:document.getElementById("newDrawSource").value.trim(),
+  organizer_name:document.getElementById("newOrganizerName").value.trim(),
+  organizer_phone:document.getElementById("newOrganizerPhone").value.trim()
+ };
+ if(!Number.isSafeInteger(payload.ticket_price_cop)||payload.ticket_price_cop<1||payload.ticket_price_cop>100000000){showAdminMessage("El precio por número no es válido.");return}
+ if(!Number.isSafeInteger(payload.prize_amount_cop)||payload.prize_amount_cop<1||payload.prize_amount_cop>1000000000){showAdminMessage("El valor del premio no es válido.");return}
+ if(!payload.draw_date||!payload.draw_source||!payload.organizer_name||!payload.organizer_phone){showAdminMessage("Completa todos los campos.");return}
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(!session){showAdminMessage("La sesión expiró. Solicita un nuevo enlace.");await refreshAdmin();return}
- button.disabled=true;showAdminMessage("Guardando fecha…");
+ if(!session){showAdminMessage("La sesión expiró. Vuelve a iniciar sesión.");await refreshAdmin();return}
+ button.disabled=true;showAdminMessage("Guardando configuración…");
  try{
-  const response=await fetch(ADMIN_UPDATE_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({draw_date:drawDate})});
+  const response=await fetch(ADMIN_UPDATE_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json();
-  if(!response.ok)throw new Error(result.error||"No se pudo guardar la fecha.");
-  showAdminMessage("Fecha actualizada correctamente: "+dateLong(result.draw_date));
+  if(!response.ok)throw new Error(result.error||"No se pudo guardar la configuración.");
+  showAdminMessage("Configuración actualizada. Los importes de reservas existentes no se modificaron.");
   await loadPublicInfo();
  }catch(error){showAdminMessage("Error: "+error.message)}
  finally{button.disabled=false}

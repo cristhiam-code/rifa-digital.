@@ -51,17 +51,26 @@ Deno.serve(async (req: Request) => {
     return json({ error: "participants_unavailable" }, 500, origin);
   }
 
+  const { data: settings, error: settingsError } = await admin
+    .from("raffle_settings")
+    .select("draw_date")
+    .eq("singleton", true)
+    .single();
+  if (settingsError || !settings) return json({ error: "raffle_settings_unavailable" }, 503, origin);
+
   const now = Date.now();
+  const reservationDeadline = new Date(`${settings.draw_date}T22:00:00-05:00`);
+  const deadlineIso = reservationDeadline.toISOString();
   const participants = (data || []).flatMap((ticket: any) => {
     if (!ticket.participant) return [];
-    const expired = ticket.status === "reserved" && ticket.expires_at && new Date(ticket.expires_at).getTime() <= now;
+    const expired = ticket.status === "reserved" && now >= reservationDeadline.getTime();
     return [{
       number: ticket.number,
       status: ticket.status,
       full_name: ticket.participant.full_name,
       phone: ticket.participant.phone,
       reserved_at: ticket.reserved_at,
-      expires_at: ticket.expires_at,
+      expires_at: ticket.status === "reserved" ? deadlineIso : ticket.expires_at,
       paid_at: ticket.paid_at,
       expired: Boolean(expired),
       payment_status: ticket.payment?.status ?? "pending",

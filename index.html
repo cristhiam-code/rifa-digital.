@@ -348,4 +348,14 @@ document.getElementById("saveAdminPassword").addEventListener("click",async()=>{
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAdmin,0)});
 (async()=>{await loadPublicInfo();await refreshAdmin()})();
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((error) => {
+      console.error("No se pudo activar el soporte sin conexión:", error);
+    });
+  });
+}
+</script>
 </body></html>

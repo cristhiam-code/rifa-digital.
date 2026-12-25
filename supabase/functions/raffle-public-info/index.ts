@@ -32,17 +32,21 @@ Deno.serve(
     if (ticketsError || !tickets) return json({ error: "ticket_inventory_unavailable" }, 503);
 
     const now = Date.now();
+    const reservationDeadline = new Date(`${settings.draw_date}T22:00:00-05:00`);
+    const reservationDeadlineAt = reservationDeadline.toISOString();
+    const beforeDeadline = now < reservationDeadline.getTime();
     const publicTickets = tickets.map((ticket) => ({
       number: ticket.number,
       status:
-        ticket.status === "reserved" && ticket.expires_at &&
-        new Date(ticket.expires_at).getTime() <= now
+        ticket.status === "reserved" && !beforeDeadline
           ? "available"
           : ticket.status,
     }));
 
     const reservationsEnabled =
-      settings.legal_status === "verified" && settings.sales_enabled === true;
+      settings.legal_status === "verified" &&
+      settings.sales_enabled === true &&
+      beforeDeadline;
 
     return json({
       raffle: {
@@ -52,6 +56,7 @@ Deno.serve(
         ticket_price_cop: settings.ticket_price_cop,
         draw_date: settings.draw_date,
         draw_source: settings.draw_source,
+        reservation_deadline_at: reservationDeadlineAt,
       },
       tickets: publicTickets,
       reservations_enabled: reservationsEnabled,

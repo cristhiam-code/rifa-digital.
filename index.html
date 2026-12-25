@@ -37,7 +37,7 @@
 <div id="passwordChangePanel" hidden><div class="field"><label for="newAdminPassword">Crea tu contraseña (mínimo 8 caracteres)</label><input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Nueva contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña</button></div>
 <div id="adminEditor" hidden>
 <div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
-<h4>Participantes y reservas</h4><p class="muted">Aquí aparecen las personas que reservaron y el estado de su pago.</p><div id="adminParticipants" class="admin-list">Cargando participantes…</div><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div>
+<button class="disabled-btn" id="adminChangePassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Crear o cambiar contraseña de acceso</button><h4>Participantes y reservas</h4><p class="muted">Aquí aparecen las personas que reservaron y el estado de su pago.</p><div id="adminParticipants" class="admin-list">Cargando participantes…</div><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div>
 <div class="field" style="margin-top:20px"><label for="newDrawDate">Nueva fecha del sorteo</label><input id="newDrawDate" type="date"></div>
 <button class="disabled-btn" id="saveDrawDate" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar nueva fecha</button>
 <button class="disabled-btn" id="adminSignOut" type="button" style="margin-top:8px">Cerrar sesión administrativa</button>
@@ -227,8 +227,13 @@ document.getElementById("verifyRecoveryLink").addEventListener("click",async()=>
  showAdminMessage("Enlace validado. Ahora crea tu contraseña administrativa.");
 });
 document.getElementById("passwordReset").addEventListener("click",async()=>{
- const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:location.origin+location.pathname});
- showAdminMessage(error?"No se pudo enviar el correo para crear la contraseña: "+error.message:"Enlace enviado una sola vez para crear tu contraseña. Después entrarás con correo y contraseña.");
+ const {error}=await supabaseClient.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
+ showAdminMessage(error?"No se pudo enviar el enlace de acceso: "+error.message:"Enlace de acceso enviado. Abre el correo y entra al panel; allí podrás crear tu contraseña.");
+});
+document.getElementById("adminChangePassword").addEventListener("click",()=>{
+ document.getElementById("passwordChangePanel").hidden=false;
+ document.getElementById("newAdminPassword").focus();
+ showAdminMessage("Escribe una contraseña nueva de al menos 8 caracteres y guárdala.");
 });
 document.getElementById("saveDrawDate").addEventListener("click",async()=>{
  const button=document.getElementById("saveDrawDate"), drawDate=document.getElementById("newDrawDate").value;

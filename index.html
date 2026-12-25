@@ -33,6 +33,7 @@
 <div id="adminLogin">
 <div class="field"><label for="adminEmail">Correo administrador</label><input id="adminEmail" type="email" value="cristhiam.code@gmail.com" readonly></div><div class="field" style="margin-top:12px"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Escribe tu contraseña"></div><button class="disabled-btn" id="adminLoginButton" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Iniciar sesión</button><button id="passwordReset" type="button" style="margin-top:10px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer">Crear o recuperar contraseña (solo si aún no tienes una)</button>
 </div>
+<div id="recoveryVerifyPanel" hidden><p>El enlace está listo. Pulsa el botón para validar la recuperación y crear tu contraseña.</p><button class="disabled-btn" id="verifyRecoveryLink" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Validar enlace y continuar</button></div>
 <div id="passwordChangePanel" hidden><div class="field"><label for="newAdminPassword">Crea tu contraseña (mínimo 8 caracteres)</label><input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Nueva contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña</button></div>
 <div id="adminEditor" hidden>
 <div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
@@ -212,6 +213,19 @@ document.getElementById("adminLoginButton").addEventListener("click",async()=>{
  if(data.user?.email?.toLowerCase()!==ADMIN_EMAIL){await supabaseClient.auth.signOut();showAdminMessage("Correo no autorizado.");return}
  document.getElementById("adminPassword").value="";await refreshAdmin();
 });
+document.getElementById("verifyRecoveryLink").addEventListener("click",async()=>{
+ const params=new URLSearchParams(location.search);
+ const tokenHash=params.get("token_hash"),type=params.get("type");
+ if(!tokenHash||type!=="recovery"){showAdminMessage("El enlace de recuperación no contiene un código válido. Solicita uno nuevo.");return}
+ const button=document.getElementById("verifyRecoveryLink");button.disabled=true;showAdminMessage("Validando enlace de recuperación…");
+ const {error}=await supabaseClient.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});
+ button.disabled=false;
+ if(error){showAdminMessage("No se pudo validar el enlace: "+error.message+". Solicita un enlace nuevo.");return}
+ history.replaceState(null,"",location.pathname+"#admin");
+ document.getElementById("recoveryVerifyPanel").hidden=true;
+ document.getElementById("passwordChangePanel").hidden=false;
+ showAdminMessage("Enlace validado. Ahora crea tu contraseña administrativa.");
+});
 document.getElementById("passwordReset").addEventListener("click",async()=>{
  const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:location.origin+location.pathname});
  showAdminMessage(error?"No se pudo enviar el correo para crear la contraseña: "+error.message:"Enlace enviado una sola vez para crear tu contraseña. Después entrarás con correo y contraseña.");
@@ -247,6 +261,7 @@ document.getElementById("saveAdminPassword").addEventListener("click",async()=>{
 supabaseClient.auth.onAuthStateChange((event)=>{setTimeout(async()=>{
  if(event==="PASSWORD_RECOVERY"){
   adminPanel.hidden=false;
+  document.getElementById("recoveryVerifyPanel").hidden=true;
   document.getElementById("adminLogin").hidden=true;
   document.getElementById("adminEditor").hidden=true;
   document.getElementById("passwordChangePanel").hidden=false;
@@ -254,6 +269,18 @@ supabaseClient.auth.onAuthStateChange((event)=>{setTimeout(async()=>{
   adminPanel.scrollIntoView({behavior:"smooth",block:"center"});
  }else{await refreshAdmin()}
 },0)});
-(async()=>{await loadPublicInfo();await refreshAdmin();})();
+(async()=>{
+ await loadPublicInfo();await refreshAdmin();
+ const params=new URLSearchParams(location.search);
+ if(params.get("type")==="recovery"&&params.get("token_hash")){
+  adminPanel.hidden=false;
+  document.getElementById("adminLogin").hidden=true;
+  document.getElementById("adminEditor").hidden=true;
+  document.getElementById("passwordChangePanel").hidden=true;
+  document.getElementById("recoveryVerifyPanel").hidden=false;
+  showAdminMessage("Pulsa Validar enlace y continuar para activar el formulario de contraseña.");
+  adminPanel.scrollIntoView({behavior:"smooth",block:"center"});
+ }
+})();
 </script>
 </body></html>

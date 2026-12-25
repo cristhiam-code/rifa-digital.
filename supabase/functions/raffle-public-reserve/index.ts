@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set([
   "https://rifa-digital-drosalud.vercel.app",
+  "https://rifa-digital-kappa.vercel.app",
   "https://rifa-digital-git-main-drosalud.vercel.app",
   "https://rifa-digital-git-feat-public-reservation-flow-drosalud.vercel.app",
 ]);
@@ -113,11 +114,22 @@ Deno.serve(async (req: Request) => {
   const result = Array.isArray(data) ? data[0] : data;
   if (!result?.success) return json({ error: "ticket_unavailable" }, 409, origin);
 
+  // Read the amount persisted by the atomic reservation RPC, not the earlier settings snapshot.
+  const { data: payment, error: paymentError } = await admin
+    .from("raffle_ticket_payments")
+    .select("amount_cop")
+    .eq("ticket_number", Number(result.ticket_number))
+    .single();
+  if (paymentError || !payment) {
+    console.error("reservation payment amount lookup failed", paymentError);
+    return json({ error: "reservation_payment_unavailable" }, 503, origin);
+  }
+
   return json({
     success: true,
     number: result.ticket_number,
     reservation_expires_at: result.reservation_expires_at,
-    amount_cop: settings.ticket_price_cop,
+    amount_cop: payment.amount_cop,
     payment_method: "Nequi",
     payment_key: "@3112581564",
     payment_phone: "3112581564",

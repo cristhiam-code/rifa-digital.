@@ -210,8 +210,29 @@ async function loadAdminParticipants(){
  }catch(error){target.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No fue posible cargar los participantes: "+error.message;tr.append(td);target.append(tr)}
 }
 
+function showConfirmDialog({title,message,confirmText="Confirmar",cancelText="Cancelar"}){
+ return new Promise(resolve=>{
+  const dialog=document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby","app-confirm-title");
+  dialog.style.cssText="width:min(calc(100% - 32px),440px);padding:0;border:1px solid #49617e;border-radius:18px;background:#121d2e;color:#f4f7fb;box-shadow:0 24px 80px #0009";
+  const content=document.createElement("div");content.style.cssText="padding:22px";
+  const heading=document.createElement("h3");heading.id="app-confirm-title";heading.textContent=title;heading.style.cssText="margin:0 0 10px;font-size:19px";
+  const body=document.createElement("p");body.textContent=message;body.style.cssText="margin:0;color:#c4cfdd;line-height:1.55";
+  const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent=cancelText;cancel.style.cssText="padding:11px 16px;border:1px solid #49617e;border-radius:10px;background:#172438;color:#f4f7fb;font:inherit;font-weight:700";
+  const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.style.cssText="padding:11px 16px;border:0;border-radius:10px;background:#c99a45;color:#172033;font:inherit;font-weight:800";
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;dialog.close();dialog.remove();resolve(value)};
+  cancel.addEventListener("click",()=>finish(false));
+  confirm.addEventListener("click",()=>finish(true));
+  dialog.addEventListener("cancel",event=>{event.preventDefault();finish(false)});
+  dialog.addEventListener("click",event=>{if(event.target===dialog)finish(false)});
+  actions.append(cancel,confirm);content.append(heading,body,actions);dialog.append(content);document.body.append(dialog);
+  dialog.showModal();cancel.focus();
+ });
+}
 async function markTicketPaid(number,button){
- if(!window.confirm("¿Confirmas que recibiste el pago de $20.000 por el número "+String(number).padStart(2,"0")+" en Nequi?"))return;
+ if(!(await showConfirmDialog({title:"Confirmar pago recibido",message:"¿Verificaste en Nequi que recibiste $20.000 por el número "+String(number).padStart(2,"0")+"?",confirmText:"Sí, confirmar pago"})))return;
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){showAdminMessage("La sesión expiró. Vuelve a iniciar sesión.");await refreshAdmin();return}
  button.disabled=true;

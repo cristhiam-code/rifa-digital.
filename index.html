@@ -10,7 +10,7 @@
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#f4f7fb;--muted:#9aa9bd;--gold:#f5c66b;--green:#5bd6a0;--blue:#8ebaff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#243c5c 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}.notice{background:#4b3515;color:#ffe6b0;text-align:center;padding:10px 16px;font-size:13px;font-weight:650;border-bottom:1px solid #80602a}header{padding:26px 0 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f7d98d,#b77c2e);display:grid;place-items:center;color:#172033;font-weight:900;font-size:20px}.brand strong{display:block;letter-spacing:.12em;font-size:13px}.brand small{color:var(--muted)}.pill{border:1px solid #49617e;color:#b8d4f7;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin:20px 0}.panel,.prize{background:linear-gradient(145deg,#172438,#111c2c);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 18px 50px #0002}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}.hero p{color:var(--muted);max-width:54ch}.prize{display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 80% 10%,#604a25,transparent 55%),#172438}.prize .amount{font-size:clamp(38px,6vw,54px);font-weight:850;color:var(--gold);letter-spacing:-.04em;margin:8px 0}.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.fact{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:10px 13px}.fact small{display:block;color:var(--muted);font-size:11px}.fact b{font-size:14px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 14px}.section-head h2{margin:0;font-size:22px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.legend{display:flex;gap:12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px}.ticket-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.ticket{border:1px solid #35516b;background:#142338;color:#d9e7f6;border-radius:9px;min-height:43px;font-weight:750;font-size:14px;cursor:default}.ticket:disabled{opacity:1}.ticket:hover{border-color:var(--gold)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0c1726;color:var(--text);font:inherit}.field.full{grid-column:1/-1}.consent{display:flex;gap:9px;color:var(--muted);font-size:12px;margin:14px 0}.disabled-btn{width:100%;padding:14px;border:0;border-radius:11px;background:#596273;color:#d7dce4;font-weight:800;font-size:15px;cursor:not-allowed}.muted{color:var(--muted)}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0 36px}.info{background:#111c2c;border:1px solid var(--line);border-radius:16px;padding:20px}.info h3{margin:0 0 12px}.info p{margin:7px 0;color:var(--muted)}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:12px}
 @media(max-width:720px){.hero,.two-col{grid-template-columns:1fr}.ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.ticket{min-height:45px}.section-head{align-items:start;flex-direction:column}.legend{flex-wrap:wrap}.panel,.prize{padding:20px}}
-.ticket[title="Reservado temporalmente"]{background:#3d3526;border-color:#80602a;color:#ffe6b0}.ticket[title="Pagado"]{color:#c4f5df}#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}</style>
+.ticket[title="Reservado temporalmente"]{background:#3d3526;border-color:#80602a;color:#ffe6b0}.ticket[title="Pagado"]{color:#c4f5df}.admin-ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.admin-ticket{font-size:11px;cursor:pointer;min-height:48px;padding:5px}.admin-ticket.paid{background:#24513f;border-color:#39795e;color:#c4f5df;cursor:default}.admin-ticket.reserved{background:#3d3526;border-color:#80602a;color:#ffe6b0}.admin-payment{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}.admin-payment strong{color:var(--gold)}@media(max-width:720px){.admin-ticket-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}</style>
 </head>
 <body>
 <div class="notice">VISTA DE PRUEBA · NO SE ESTÁN RECIBIENDO RESERVAS NI PAGOS</div>
@@ -35,7 +35,9 @@
 <button class="disabled-btn" id="sendLoginLink" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Enviar enlace de acceso al correo</button>
 </div>
 <div id="adminEditor" hidden>
-<div class="field"><label for="newDrawDate">Nueva fecha del sorteo</label><input id="newDrawDate" type="date"></div>
+<div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
+<h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div>
+<div class="field" style="margin-top:20px"><label for="newDrawDate">Nueva fecha del sorteo</label><input id="newDrawDate" type="date"></div>
 <button class="disabled-btn" id="saveDrawDate" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar nueva fecha</button>
 <button class="disabled-btn" id="adminSignOut" type="button" style="margin-top:8px">Cerrar sesión administrativa</button>
 </div>
@@ -49,6 +51,7 @@ const SUPABASE_URL="https://ajdwwfojfmwcbcctkhgv.supabase.co";
 const SUPABASE_KEY="sb_publishable_wGh5yRpMSXrBYQUaq9y21Q_7MI9wviB";
 const PUBLIC_INFO_URL=SUPABASE_URL+"/functions/v1/raffle-public-info";
 const ADMIN_UPDATE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-settings";
+const ADMIN_MARK_PAID_URL=SUPABASE_URL+"/functions/v1/raffle-admin-mark-paid";
 const ADMIN_EMAIL="cristhiam.code@gmail.com";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const grid=document.getElementById("tickets");
@@ -67,6 +70,44 @@ function renderTickets(tickets){
   grid.appendChild(b);
  }
 }
+function renderAdminTickets(tickets){
+ const adminGrid=document.getElementById("adminTicketGrid");
+ if(!adminGrid || document.getElementById("adminEditor").hidden)return;
+ adminGrid.innerHTML="";
+ const byNumber=new Map((tickets||[]).map(t=>[Number(t.number),t.status]));
+ let paidCount=0;
+ for(let n=0;n<100;n++){
+  const status=byNumber.get(n)||"available";
+  if(status==="paid")paidCount++;
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="ticket admin-ticket"+(status==="paid"?" paid":status==="reserved"?" reserved":"");
+  button.textContent=String(n).padStart(2,"0");
+  button.title=status==="paid"?"Pagado":status==="reserved"?"Reservado · puedes marcarlo pagado":"Disponible · marcar como pagado";
+  button.disabled=status==="paid";
+  button.setAttribute("aria-label","Número "+String(n).padStart(2,"0")+" · "+status);
+  if(status!=="paid")button.addEventListener("click",()=>markTicketPaid(n,button));
+  adminGrid.appendChild(button);
+ }
+ document.getElementById("adminTicketSummary").textContent=paidCount+" pagados · "+(100-paidCount)+" pendientes";
+}
+async function markTicketPaid(number,button){
+ if(!window.confirm("¿Confirmas que recibiste el pago de $20.000 por el número "+String(number).padStart(2,"0")+" en Nequi?"))return;
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){showAdminMessage("La sesión expiró. Vuelve a iniciar sesión.");await refreshAdmin();return}
+ button.disabled=true;
+ showAdminMessage("Registrando pago del número "+String(number).padStart(2,"0")+"…");
+ try{
+  const response=await fetch(ADMIN_MARK_PAID_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({number})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"No se pudo registrar el pago.");
+  showAdminMessage("Número "+String(number).padStart(2,"0")+" marcado como pagado.");
+  await loadPublicInfo();
+ }catch(error){
+  showAdminMessage("Error: "+error.message);
+  button.disabled=false;
+ }
+}
 async function loadPublicInfo(){
  const msg=document.getElementById("inventoryMessage");
  try{
@@ -81,6 +122,7 @@ async function loadPublicInfo(){
   document.getElementById("organizerName").textContent=r.organizer_name;
   document.getElementById("organizerPhone").textContent=r.organizer_phone;
   renderTickets(data.tickets);
+  renderAdminTickets(data.tickets);
   msg.textContent=data.reservations_enabled?"Disponibilidad actualizada.":"Vista informativa: las reservas siguen desactivadas.";
  }catch(error){msg.textContent="No fue posible cargar los datos actuales. Recarga la página más tarde.";console.error(error)}
 }
@@ -93,6 +135,7 @@ async function refreshAdmin(){
   document.getElementById("adminLogin").hidden=true;
   document.getElementById("adminEditor").hidden=false;
   showAdminMessage("Sesión administrativa activa: "+ADMIN_EMAIL);
+  await loadPublicInfo();
  }else{
   if(session)await supabaseClient.auth.signOut();
   document.getElementById("adminLogin").hidden=false;

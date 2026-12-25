@@ -17,8 +17,26 @@ function headers(origin: string | null) {
   };
 }
 
-function json(body: unknown, status: number, origin: string | null) {
-  return new Response(JSON.stringify(body), { status, headers: headers(origin) });
+function json(body: unknown, status: number, origin: string | null, extraHeaders: Record<string, string> = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { ...headers(origin), ...extraHeaders } });
+}
+
+async function sha256Hex(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function consumeRateLimit(admin: ReturnType<typeof createClient>, key: string, limit: number) {
+  const { data, error } = await admin.rpc("consume_raffle_reservation_rate_limit", {
+    p_rate_key: key,
+    p_limit: limit,
+    p_window_seconds: 600,
+  });
+  if (error) {
+    console.error("consume_raffle_reservation_rate_limit failed", error);
+    throw new Error("rate_limit_unavailable");
+  }
+  return data === true;
 }
 
 Deno.serve(async (req: Request) => {
@@ -59,6 +77,25 @@ Deno.serve(async (req: Request) => {
   if (settingsError || !settings) return json({ error: "raffle_settings_unavailable" }, 503, origin);
   if (settings.legal_status !== "verified" || settings.sales_enabled !== true) {
     return json({ error: "reservations_not_open" }, 403, origin);
+  }
+
+  const clientIp = req.headers.get("cf-connecting-ip")
+    || req.headers.get("x-real-ip")
+    || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || "";
+
+  try {
+    if (clientIp) {
+      const ipHash = await sha256Hex(clientIp);
+      const ipAllowed = await consumeRateLimit(admin, "ip:" + ipHash, 12);
+      if (!ipAllowed) return json({ error: "rate_limit_exceeded", retry_after_seconds: 600 }, 429, origin, { "Retry-After": "600" });
+    }
+
+    const phoneHash = await sha256Hex(digits);
+    const phoneAllowed = await consumeRateLimit(admin, "phone:" + phoneHash, 3);
+    if (!phoneAllowed) return json({ error: "rate_limit_exceeded", retry_after_seconds: 600 }, 429, origin, { "Retry-After": "600" });
+  } catch {
+    return json({ error: "reservation_temporarily_unavailable" }, 503, origin);
   }
 
   const { data, error } = await admin.rpc("reserve_raffle_ticket", {

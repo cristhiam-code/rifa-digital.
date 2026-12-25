@@ -13,12 +13,12 @@
 .ticket[title="Reservado temporalmente"]{background:#3d3526;border-color:#80602a;color:#ffe6b0}.ticket[title="Pagado"]{color:#c4f5df}.admin-ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.admin-ticket{font-size:11px;cursor:pointer;min-height:48px;padding:5px}.admin-ticket.paid{background:#24513f;border-color:#39795e;color:#c4f5df;cursor:default}.admin-ticket.reserved{background:#3d3526;border-color:#80602a;color:#ffe6b0}.admin-list{display:grid;gap:8px;margin:12px 0}.admin-row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:#0c1726;border:1px solid var(--line);border-radius:10px;padding:10px}.admin-row small{display:block;color:var(--muted)}.admin-row .state{font-size:11px;font-weight:800;color:var(--gold)}.admin-payment{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}.admin-payment strong{color:var(--gold)}@media(max-width:720px){.admin-ticket-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}</style>
 </head>
 <body>
-<div class="notice" id="globalNotice">VENTA CERRADA · La inscripción se habilitará cuando se verifiquen los requisitos legales.</div>
+<div class="notice" id="globalNotice">Consultando estado de las inscripciones…</div>
 <div class="wrap">
 <header><div class="brand"><div class="logo">R</div><div><strong>RIFA DIGITAL</strong><small>Una oportunidad para ganar</small></div></div><span class="pill" id="drawDateBadge">Cargando fecha del sorteo…</span></header>
 <main>
 <section class="hero">
-<div class="panel"><div class="eyebrow">Participa y gana</div><h1>Tu próximo millón puede estar aquí.</h1><p>Una rifa de 100 números. El registro de participantes se habilitará cuando se completen las verificaciones legales correspondientes.</p><div class="facts"><div class="fact"><small>Valor por número</small><b id="ticketPrice">$20.000 COP</b></div><div class="fact"><small>Números disponibles</small><b>00 al 99</b></div><div class="fact"><small>Sorteo</small><b id="drawDateLong">16 de enero de 2027</b></div></div></div>
+<div class="panel"><div class="eyebrow">Participa y gana</div><h1>Tu próximo millón puede estar aquí.</h1><p>Una rifa de 100 números. Elige tu número, registra tus datos y realiza el pago dentro del tiempo de reserva.</p><div class="facts"><div class="fact"><small>Valor por número</small><b id="ticketPrice">$20.000 COP</b></div><div class="fact"><small>Números disponibles</small><b>00 al 99</b></div><div class="fact"><small>Sorteo</small><b id="drawDateLong">16 de enero de 2027</b></div></div></div>
 <div class="prize"><div class="eyebrow">Premio principal</div><div class="amount" id="prizeAmount">$1.000.000</div><div class="muted">Un millón de pesos colombianos</div><div class="facts"><div class="fact"><small>Referencia</small><b id="drawSource">Lotería de Boyacá</b></div></div></div>
 </section>
 <section><div class="section-head"><div><h2>Elige tu número</h2><p id="inventoryMessage">Consultando disponibilidad de números…</p></div><div class="legend"><span><i class="dot"></i>Disponible</span><span>Reservado</span><span>Pagado</span><span>00–99</span></div></div><div class="ticket-grid" id="tickets" aria-label="Números de la rifa"></div></section>
@@ -33,6 +33,7 @@
 <div id="adminLogin">
 <div class="field"><label for="adminEmail">Correo administrador</label><input id="adminEmail" type="email" value="cristhiam.code@gmail.com" readonly></div><div class="field" style="margin-top:12px"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Escribe tu contraseña"></div><button class="disabled-btn" id="adminLoginButton" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Iniciar sesión</button><button id="passwordReset" type="button" style="margin-top:10px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer">Crear o recuperar contraseña (solo si aún no tienes una)</button>
 </div>
+<div id="passwordChangePanel" hidden><div class="field"><label for="newAdminPassword">Crea tu contraseña (mínimo 8 caracteres)</label><input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Nueva contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña</button></div>
 <div id="adminEditor" hidden>
 <div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
 <h4>Participantes y reservas</h4><p class="muted">Aquí aparecen las personas que reservaron y el estado de su pago.</p><div id="adminParticipants" class="admin-list">Cargando participantes…</div><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div>
@@ -190,12 +191,14 @@ async function refreshAdmin(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL){
   document.getElementById("adminLogin").hidden=true;
+  document.getElementById("passwordChangePanel").hidden=true;
   document.getElementById("adminEditor").hidden=false;
   showAdminMessage("Sesión administrativa activa: "+ADMIN_EMAIL);
   await loadPublicInfo();await loadAdminParticipants();
  }else{
   if(session)await supabaseClient.auth.signOut();
   document.getElementById("adminLogin").hidden=false;
+  document.getElementById("passwordChangePanel").hidden=true;
   document.getElementById("adminEditor").hidden=true;
  }
 }
@@ -229,7 +232,26 @@ document.getElementById("saveDrawDate").addEventListener("click",async()=>{
  finally{button.disabled=false}
 });
 document.getElementById("adminSignOut").addEventListener("click",async()=>{await supabaseClient.auth.signOut();showAdminMessage("Sesión cerrada.");await refreshAdmin()});
-supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAdmin,0)});
+document.getElementById("saveAdminPassword").addEventListener("click",async()=>{
+ const password=document.getElementById("newAdminPassword").value;
+ if(password.length<8){showAdminMessage("La contraseña debe tener al menos 8 caracteres.");return}
+ const button=document.getElementById("saveAdminPassword");button.disabled=true;
+ const {error}=await supabaseClient.auth.updateUser({password});
+ button.disabled=false;
+ if(error){showAdminMessage("No se pudo guardar la contraseña: "+error.message);return}
+ document.getElementById("newAdminPassword").value="";
+ document.getElementById("passwordChangePanel").hidden=true;
+ showAdminMessage("Contraseña creada. En adelante entrarás con correo y contraseña.");
+ await refreshAdmin();
+});
+supabaseClient.auth.onAuthStateChange((event)=>{setTimeout(async()=>{
+ if(event==="PASSWORD_RECOVERY"){
+  document.getElementById("adminLogin").hidden=true;
+  document.getElementById("adminEditor").hidden=true;
+  document.getElementById("passwordChangePanel").hidden=false;
+  showAdminMessage("Crea tu contraseña administrativa para los próximos ingresos.");
+ }else{await refreshAdmin()}
+},0)});
 (async()=>{await loadPublicInfo();await refreshAdmin();})();
 </script>
 </body></html>

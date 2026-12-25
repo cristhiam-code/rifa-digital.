@@ -213,7 +213,7 @@ document.getElementById("adminLoginButton").addEventListener("click",async()=>{
  document.getElementById("adminPassword").value="";await refreshAdmin();
 });
 document.getElementById("passwordReset").addEventListener("click",async()=>{
- const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:location.origin+location.pathname+"#admin"});
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:location.origin+location.pathname});
  showAdminMessage(error?"No se pudo enviar el correo para crear la contraseña: "+error.message:"Enlace enviado una sola vez para crear tu contraseña. Después entrarás con correo y contraseña.");
 });
 document.getElementById("saveDrawDate").addEventListener("click",async()=>{
@@ -246,10 +246,12 @@ document.getElementById("saveAdminPassword").addEventListener("click",async()=>{
 });
 supabaseClient.auth.onAuthStateChange((event)=>{setTimeout(async()=>{
  if(event==="PASSWORD_RECOVERY"){
+  adminPanel.hidden=false;
   document.getElementById("adminLogin").hidden=true;
   document.getElementById("adminEditor").hidden=true;
   document.getElementById("passwordChangePanel").hidden=false;
-  showAdminMessage("Crea tu contraseña administrativa para los próximos ingresos.");
+  showAdminMessage("Enlace de recuperación válido. Crea tu contraseña administrativa.");
+  adminPanel.scrollIntoView({behavior:"smooth",block:"center"});
  }else{await refreshAdmin()}
 },0)});
 (async()=>{await loadPublicInfo();await refreshAdmin();})();

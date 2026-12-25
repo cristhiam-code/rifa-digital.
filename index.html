@@ -220,7 +220,7 @@ async function loadAdminParticipants(){
 }
 
 async function markTicketPaid(number,button){
- if(!window.confirm("¿Confirmas que recibiste el pago de $20.000 por el número "+String(number).padStart(2,"0")+" en Nequi?"))return;
+ const participant=adminParticipantsByNumber.get(Number(number));const expectedAmount=Number(participant?.amount_cop||0);if(!Number.isSafeInteger(expectedAmount)||expectedAmount<1){showAdminMessage("No se pudo verificar el importe asociado a esta reserva.");return}if(!window.confirm("¿Confirmas que verificaste en Nequi el ingreso de "+formatCOP(expectedAmount)+" por el número "+String(number).padStart(2,"0")+"?"))return;
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){showAdminMessage("La sesión expiró. Vuelve a iniciar sesión.");await refreshAdmin();return}
  button.disabled=true;

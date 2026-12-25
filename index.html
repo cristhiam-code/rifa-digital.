@@ -30,7 +30,21 @@
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#f4f7fb;--muted:#9aa9bd;--gold:#f5c66b;--green:#5bd6a0;--blue:#8ebaff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#243c5c 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}.notice{background:#4b3515;color:#ffe6b0;text-align:center;padding:10px 16px;font-size:13px;font-weight:650;border-bottom:1px solid #80602a}header{padding:26px 0 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f7d98d,#b77c2e);display:grid;place-items:center;color:#172033;font-weight:900;font-size:20px}.brand strong{display:block;letter-spacing:.12em;font-size:13px}.brand small{color:var(--muted)}.pill{border:1px solid #49617e;color:#b8d4f7;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin:20px 0}.panel,.prize{background:linear-gradient(145deg,#172438,#111c2c);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 18px 50px #0002}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.045em;margin:12px 0}.hero p{color:var(--muted);max-width:54ch}.prize{display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 80% 10%,#604a25,transparent 55%),#172438}.prize .amount{font-size:clamp(38px,6vw,54px);font-weight:850;color:var(--gold);letter-spacing:-.04em;margin:8px 0}.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.fact{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:10px 13px}.fact small{display:block;color:var(--muted);font-size:11px}.fact b{font-size:14px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 14px}.section-head h2{margin:0;font-size:22px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.legend{display:flex;gap:12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px}.dot.reserved{background:#d6a64f}.dot.paid{background:#4e9ee8}.ticket.available{background:#173c32;border-color:#39795e;color:#c4f5df}.ticket.reserved{background:#49391f;border-color:#a77c35;color:#ffe6b0}.ticket.paid{background:#193b59;border-color:#3979a8;color:#c8e5ff}.admin-ticket.available{background:#173c32;border-color:#39795e;color:#c4f5df}.admin-ticket.reserved{background:#49391f;border-color:#a77c35;color:#ffe6b0}.admin-ticket.paid{background:#193b59;border-color:#3979a8;color:#c8e5ff}.admin-ticket{cursor:pointer}.admin-ticket:disabled{opacity:1;cursor:pointer}.admin-ticket-detail{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0c1726}.admin-accordion{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:#0c1726;overflow:hidden}.admin-accordion summary{cursor:pointer;padding:14px;font-weight:750;list-style:none;display:flex;justify-content:space-between;gap:12px}.admin-accordion summary::-webkit-details-marker{display:none}.admin-accordion summary:after{content:"＋";color:var(--gold)}.admin-accordion[open] summary:after{content:"−"}.admin-accordion .admin-list{padding:0 12px 12px}.ticket-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.ticket{border:1px solid #35516b;background:#142338;color:#d9e7f6;border-radius:9px;min-height:43px;font-weight:750;font-size:14px;cursor:default}.ticket:disabled{opacity:1}.ticket:hover{border-color:var(--gold)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0c1726;color:var(--text);font:inherit}.field.full{grid-column:1/-1}.consent{display:flex;gap:9px;color:var(--muted);font-size:12px;margin:14px 0}.disabled-btn{width:100%;padding:14px;border:0;border-radius:11px;background:#596273;color:#d7dce4;font-weight:800;font-size:15px;cursor:not-allowed}.muted{color:var(--muted)}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0 36px}.info{background:#111c2c;border:1px solid var(--line);border-radius:16px;padding:20px}.info h3{margin:0 0 12px}.info p{margin:7px 0;color:var(--muted)}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:12px}
 @media(max-width:720px){.hero,.two-col{grid-template-columns:1fr}.ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.ticket{min-height:45px}.section-head{align-items:start;flex-direction:column}.legend{flex-wrap:wrap}.panel,.prize{padding:20px}}
-.ticket[title="Reservado temporalmente"]{background:#3d3526;border-color:#80602a;color:#ffe6b0}.ticket[title="Pagado"]{color:#c4f5df}.admin-ticket-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:12px}.admin-ticket{font-size:11px;cursor:pointer;min-height:48px;padding:5px}.admin-ticket.paid{background:#24513f;border-color:#39795e;color:#c4f5df;cursor:default}.admin-ticket.reserved{background:#3d3526;border-color:#80602a;color:#ffe6b0}.admin-list{display:grid;gap:8px;margin:12px 0}.admin-row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:#0c1726;border:1px solid var(--line);border-radius:10px;padding:10px}.admin-row small{display:block;color:var(--muted)}.admin-row .state{font-size:11px;font-weight:800;color:var(--gold)}.admin-payment{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}.admin-payment strong{color:var(--gold)}@media(max-width:720px){.admin-ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}.admin-ticket.available{background:#173c32;border-color:#39795e;color:#c4f5df}.admin-ticket.reserved{background:#49391f;border-color:#a77c35;color:#ffe6b0}.admin-ticket.paid{background:#193b59;border-color:#3979a8;color:#c8e5ff}#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}</style>
+.ticket[title="Reservado temporalmente"]{background:#3d3526;border-color:#80602a;color:#ffe6b0}.ticket[title="Pagado"]{color:#c4f5df}.admin-ticket-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:12px}.admin-ticket{font-size:11px;cursor:pointer;min-height:48px;padding:5px}.admin-ticket.paid{background:#24513f;border-color:#39795e;color:#c4f5df;cursor:default}.admin-ticket.reserved{background:#3d3526;border-color:#80602a;color:#ffe6b0}.admin-list{display:grid;gap:8px;margin:12px 0}.admin-row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:#0c1726;border:1px solid var(--line);border-radius:10px;padding:10px}.admin-row small{display:block;color:var(--muted)}.admin-row .state{font-size:11px;font-weight:800;color:var(--gold)}.admin-payment{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}.admin-payment strong{color:var(--gold)}@media(max-width:720px){.admin-ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}.admin-ticket.available{background:#173c32;border-color:#39795e;color:#c4f5df}.admin-ticket.reserved{background:#49391f;border-color:#a77c35;color:#ffe6b0}.admin-ticket.paid{background:#193b59;border-color:#3979a8;color:#c8e5ff}#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}
+.admin-participants{margin:12px 0 22px;border:1px solid var(--line);border-radius:14px;background:#0c1726;padding:14px}
+.admin-participants-head h4{margin:0 0 3px}.admin-participants-head p{margin:0 0 12px;font-size:12px}
+.admin-participant-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(130px,180px) minmax(130px,180px);gap:9px;margin-bottom:12px}
+.admin-participant-tools input,.admin-participant-tools select{min-width:0;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#111f31;color:var(--text);font:inherit}
+.admin-table-scroll{max-height:390px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.admin-participant-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.admin-participant-table th{position:sticky;top:0;z-index:1;background:#1a2a40;color:#b8c8dc;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.admin-participant-table th,.admin-participant-table td{padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.admin-participant-row{cursor:pointer}.admin-participant-row:hover,.admin-participant-row:focus{background:#17283d;outline:none}
+.admin-table-number{font-weight:850;color:var(--gold)}.admin-status{display:inline-block;padding:4px 7px;border-radius:99px;font-size:10px;font-weight:850}
+.admin-status.is-paid{background:#173c32;color:#9ce7c4}.admin-status.is-pending{background:#49391f;color:#ffe0a0}.admin-status.is-expired{background:#442b31;color:#ffb8c1}
+.admin-table-hint{font-size:11px;margin:9px 2px 0}
+@media(max-width:720px){.admin-participants{padding:10px}.admin-participant-tools{grid-template-columns:1fr 1fr}.admin-participant-tools input{grid-column:1/-1}.admin-table-scroll{max-height:340px}.admin-participant-table{font-size:12px}.admin-participant-table th,.admin-participant-table td{padding:10px 9px}}
+</style>
 </head>
 <body>
 <div class="notice" id="globalNotice">Consultando estado de las inscripciones…</div>
@@ -56,7 +70,21 @@
 <div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
 <div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
-<details class="admin-accordion"><summary>Participantes y reservas <span class="muted" id="adminParticipantCount">Consultar listado</span></summary><p class="muted" style="padding:0 14px">Abre esta sección para consultar quién reservó cada número y el estado de su pago.</p><div id="adminParticipants" class="admin-list">Cargando participantes…</div></details><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
+<section class="admin-participants">
+<div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
+<div class="admin-participant-tools">
+<input id="adminParticipantSearch" type="search" placeholder="Buscar nombre, teléfono o número…" aria-label="Buscar participantes">
+<select id="adminParticipantStatus" aria-label="Filtrar por estado"><option value="all">Todos los estados</option><option value="paid">Pagados</option><option value="pending">Pendientes</option><option value="expired">Vencidos</option></select>
+<select id="adminParticipantSort" aria-label="Ordenar participantes"><option value="recent">Más recientes</option><option value="number">Número</option><option value="name">Nombre</option><option value="status">Estado</option></select>
+</div>
+<div class="admin-table-scroll">
+<table class="admin-participant-table">
+<thead><tr><th>N.º</th><th>Participante</th><th>Teléfono</th><th>Estado</th><th>Fecha / vencimiento</th></tr></thead>
+<tbody id="adminParticipants"><tr><td colspan="5" class="muted">Cargando participantes…</td></tr></tbody>
+</table>
+</div>
+<p class="muted admin-table-hint">Selecciona una fila para consultar el detalle del número.</p>
+</section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
 <div class="field" style="margin-top:20px"><label for="newDrawDate">Nueva fecha del sorteo</label><input id="newDrawDate" type="date"></div>
 <button class="disabled-btn" id="saveDrawDate" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar nueva fecha</button>
 <button class="disabled-btn" id="adminSignOut" type="button" style="margin-top:8px">Cerrar sesión administrativa</button>
@@ -132,28 +160,56 @@ function showAdminTicketDetails(number,status){
   if(status==="reserved"&&!p.expired){const action=document.createElement("button");action.type="button";action.className="disabled-btn";action.style.marginTop="12px";action.style.background="#c99a45";action.style.color="#172033";action.style.cursor="pointer";action.textContent="Confirmar pago recibido";action.addEventListener("click",()=>markTicketPaid(number,action));target.append(action)}
  }else{const info=document.createElement("p");info.className="muted";info.textContent="Este número no tiene un participante activo asociado.";target.append(info)}
 }
+function renderAdminParticipantTable(){
+ const target=document.getElementById("adminParticipants");
+ if(!target)return;
+ const search=(document.getElementById("adminParticipantSearch")?.value||"").trim().toLocaleLowerCase("es");
+ const statusFilter=document.getElementById("adminParticipantStatus")?.value||"all";
+ const sort=document.getElementById("adminParticipantSort")?.value||"recent";
+ let rows=Array.from(adminParticipantsByNumber.values()).filter(p=>{
+  const status=p.status==="paid"?"paid":p.expired?"expired":"pending";
+  const matchesStatus=statusFilter==="all"||status===statusFilter;
+  const haystack=[p.full_name,p.phone,String(p.number).padStart(2,"0")].join(" ").toLocaleLowerCase("es");
+  return matchesStatus&&haystack.includes(search);
+ });
+ rows.sort((a,b)=>{
+  if(sort==="number")return Number(a.number)-Number(b.number);
+  if(sort==="name")return String(a.full_name||"").localeCompare(String(b.full_name||""),"es");
+  if(sort==="status"){
+   const rank=p=>p.status==="paid"?0:p.expired?2:1;
+   return rank(a)-rank(b)||Number(a.number)-Number(b.number);
+  }
+  return String(b.created_at||"").localeCompare(String(a.created_at||""));
+ });
+ target.innerHTML="";
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="muted";td.textContent="No hay participantes que coincidan con la búsqueda.";tr.append(td);target.append(tr);return}
+ for(const p of rows){
+  const tr=document.createElement("tr");tr.className="admin-participant-row";tr.tabIndex=0;tr.setAttribute("role","button");tr.setAttribute("aria-label","Consultar número "+String(p.number).padStart(2,"0")+" de "+(p.full_name||"participante"));
+  const number=document.createElement("td");number.className="admin-table-number";number.textContent=String(p.number).padStart(2,"0");
+  const name=document.createElement("td");name.textContent=p.full_name||"Sin nombre";
+  const phone=document.createElement("td");phone.textContent=p.phone||"Sin teléfono";
+  const state=document.createElement("td");const badge=document.createElement("span");badge.className="admin-status "+(p.status==="paid"?"is-paid":p.expired?"is-expired":"is-pending");badge.textContent=p.status==="paid"?"PAGADO":p.expired?"VENCIDO":"PENDIENTE";state.append(badge);
+  const date=document.createElement("td");date.textContent=p.status==="paid"?"Pago confirmado: "+(p.paid_at?new Date(p.paid_at).toLocaleString("es-CO"):"sin fecha"):p.expires_at?"Reserva hasta: "+new Date(p.expires_at).toLocaleString("es-CO"):"Sin fecha";
+  tr.append(number,name,phone,state,date);
+  const openDetails=()=>showAdminTicketDetails(Number(p.number),p.status==="paid"?"paid":"reserved");
+  tr.addEventListener("click",openDetails);tr.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openDetails()}});
+  target.append(tr);
+ }
+}
 async function loadAdminParticipants(){
  const target=document.getElementById("adminParticipants");
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(!session){target.textContent="Inicia sesión para consultar participantes.";return}
+ if(!session){target.innerHTML='<tr><td colspan="5">Inicia sesión para consultar participantes.</td></tr>';return}
  try{
   const response=await fetch(ADMIN_LIST_URL,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo consultar.");
   adminParticipantsByNumber=new Map();
   for(const p of (data.participants||[])){const old=adminParticipantsByNumber.get(Number(p.number));if(!old||String(p.created_at||"")>String(old.created_at||""))adminParticipantsByNumber.set(Number(p.number),p)}
   document.getElementById("adminParticipantCount").textContent=(data.participants?.length||0)+" registros";
-  if(!data.participants?.length){target.textContent="Todavía no hay participantes registrados.";return}
-  target.innerHTML="";
-  for(const p of data.participants){
-   const row=document.createElement("div");row.className="admin-row";
-   const number=document.createElement("strong");number.textContent=String(p.number).padStart(2,"0");
-   const person=document.createElement("div");const name=document.createElement("b");name.textContent=p.full_name;
-   const phone=document.createElement("small");phone.textContent=p.phone;
-   const time=document.createElement("small");time.textContent=p.status==="reserved"?"Reserva hasta: "+new Date(p.expires_at).toLocaleString("es-CO"):"Pago confirmado: "+(p.paid_at?new Date(p.paid_at).toLocaleString("es-CO"):"");
-   person.append(name,phone,time);const state=document.createElement("span");state.className="state";state.textContent=p.status==="paid"?"PAGADO":(p.expired?"VENCIDO":"PENDIENTE");row.append(number,person,state);target.append(row);
-  }
- }catch(error){target.textContent="No fue posible cargar los participantes: "+error.message}
+  renderAdminParticipantTable();
+ }catch(error){target.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No fue posible cargar los participantes: "+error.message;tr.append(td);target.append(tr)}
 }
+
 async function markTicketPaid(number,button){
  if(!window.confirm("¿Confirmas que recibiste el pago de $20.000 por el número "+String(number).padStart(2,"0")+" en Nequi?"))return;
  const {data:{session}}=await supabaseClient.auth.getSession();
@@ -222,6 +278,9 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
 });
 document.getElementById("adminToggle").addEventListener("click",()=>{adminPanel.hidden=!adminPanel.hidden;if(!adminPanel.hidden)adminPanel.scrollIntoView({behavior:"smooth",block:"center"})});if(location.hash==="#admin"){adminPanel.hidden=false;}
 function showAdminMessage(text){adminMessage.textContent=text}
+
+["adminParticipantSearch","adminParticipantStatus","adminParticipantSort"].forEach(id=>document.getElementById(id)?.addEventListener(id==="adminParticipantSearch"?"input":"change",renderAdminParticipantTable));
+
 async function refreshAdmin(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL){

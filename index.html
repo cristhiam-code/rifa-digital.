@@ -164,8 +164,9 @@ async function loadPublicInfo(){
   document.getElementById("privacyConsent").disabled=!reservationsEnabled;
   document.getElementById("reserveButton").disabled=!reservationsEnabled;
   document.getElementById("reserveButton").textContent=reservationsEnabled?"Solicitar reserva":"Inscripciones cerradas temporalmente";
-  document.getElementById("reservationHelp").textContent=reservationsEnabled?"Selecciona un número disponible y registra tus datos. La reserva se mantiene hasta las 10:00 p. m. del día del sorteo.":"Las inscripciones están cerradas mientras se verifican los requisitos legales y se autoriza la apertura de ventas.";
-  document.getElementById("globalNotice").textContent=reservationsEnabled?"VENTAS ABIERTAS · Reserva tu número y paga hasta las 10:00 p. m. del día del sorteo.":"VENTA CERRADA · La inscripción se habilitará cuando se verifiquen los requisitos legales.";
+  const deadlinePassed=Date.now()>=new Date(r.draw_date+"T22:00:00-05:00").getTime();
+  document.getElementById("reservationHelp").textContent=reservationsEnabled?"Selecciona un número disponible y registra tus datos. La reserva se mantiene hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"El plazo de ventas y pagos de esta rifa ya terminó.":"Las inscripciones están cerradas mientras se verifican los requisitos legales y se autoriza la apertura de ventas.";
+  document.getElementById("globalNotice").textContent=reservationsEnabled?"VENTAS ABIERTAS · Reserva tu número y paga hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"VENTA CERRADA · El plazo de pago terminó.":"VENTA CERRADA · La inscripción se habilitará cuando se verifiquen los requisitos legales.";
   document.getElementById("drawDateLong").textContent=dateLong(r.draw_date);
   document.getElementById("ticketPrice").textContent=formatCOP(r.ticket_price_cop)+" COP";
   document.getElementById("prizeAmount").textContent=formatCOP(r.prize_amount_cop);
@@ -174,7 +175,7 @@ async function loadPublicInfo(){
   document.getElementById("organizerPhone").textContent=r.organizer_phone;
   renderTickets(data.tickets);
   renderAdminTickets(data.tickets);
-  msg.textContent=reservationsEnabled?"Ventas habilitadas hasta las 10:00 p. m. del día del sorteo.":"Vista informativa: las ventas están cerradas o ya terminó el plazo de pago.";
+  msg.textContent=reservationsEnabled?"Ventas habilitadas hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"El plazo de ventas terminó.":"Vista informativa: las ventas siguen desactivadas.";
  }catch(error){msg.textContent="No fue posible cargar los datos actuales. Recarga la página más tarde.";console.error(error)}
 }
 const adminPanel=document.getElementById("adminPanel"), adminMessage=document.getElementById("adminMessage");

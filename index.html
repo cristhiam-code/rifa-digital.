@@ -31,13 +31,12 @@
 <h3>Administración de la rifa</h3>
 <p>Panel privado para consultar participantes, reservas y pagos.</p>
 <div id="adminLogin">
-<div class="field"><label for="adminEmail">Correo administrador</label><input id="adminEmail" type="email" value="cristhiam.code@gmail.com" readonly></div><div class="field" style="margin-top:12px"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Escribe tu contraseña"></div><button class="disabled-btn" id="adminLoginButton" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Iniciar sesión</button><button id="passwordReset" type="button" style="margin-top:10px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer">Crear o recuperar contraseña (solo si aún no tienes una)</button>
+<div class="field"><label for="adminEmail">Correo administrador</label><input id="adminEmail" type="email" value="cristhiam.code@gmail.com" readonly></div><div class="field" style="margin-top:12px"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Escribe tu contraseña"></div><button class="disabled-btn" id="adminLoginButton" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Iniciar sesión</button><button id="showPasswordSetup" type="button" style="margin-top:10px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer">Configurar contraseña inicial (código de un solo uso)</button>
 </div>
-<div id="recoveryVerifyPanel" hidden><p>El enlace está listo. Pulsa el botón para validar la recuperación y crear tu contraseña.</p><button class="disabled-btn" id="verifyRecoveryLink" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Validar enlace y continuar</button></div>
-<div id="passwordChangePanel" hidden><div class="field"><label for="newAdminPassword">Crea tu contraseña (mínimo 8 caracteres)</label><input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Nueva contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña</button></div>
+<div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
 <div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
-<button class="disabled-btn" id="adminChangePassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Crear o cambiar contraseña de acceso</button><h4>Participantes y reservas</h4><p class="muted">Aquí aparecen las personas que reservaron y el estado de su pago.</p><div id="adminParticipants" class="admin-list">Cargando participantes…</div><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div>
+<h4>Participantes y reservas</h4><p class="muted">Aquí aparecen las personas que reservaron y el estado de su pago.</p><div id="adminParticipants" class="admin-list">Cargando participantes…</div><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div>
 <div class="field" style="margin-top:20px"><label for="newDrawDate">Nueva fecha del sorteo</label><input id="newDrawDate" type="date"></div>
 <button class="disabled-btn" id="saveDrawDate" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar nueva fecha</button>
 <button class="disabled-btn" id="adminSignOut" type="button" style="margin-top:8px">Cerrar sesión administrativa</button>
@@ -55,6 +54,7 @@ const PUBLIC_RESERVE_URL=SUPABASE_URL+"/functions/v1/raffle-public-reserve";
 const ADMIN_UPDATE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-settings";
 const ADMIN_MARK_PAID_URL=SUPABASE_URL+"/functions/v1/raffle-admin-mark-paid";
 const ADMIN_LIST_URL=SUPABASE_URL+"/functions/v1/raffle-admin-list";
+const ADMIN_SETUP_URL=SUPABASE_URL+"/functions/v1/raffle-admin-password-setup";
 const ADMIN_EMAIL="cristhiam.code@gmail.com";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const grid=document.getElementById("tickets");
@@ -193,14 +193,14 @@ async function refreshAdmin(){
  if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL){
   adminPanel.hidden=false;
   document.getElementById("adminLogin").hidden=true;
-  document.getElementById("passwordChangePanel").hidden=true;
+  document.getElementById("passwordSetupPanel").hidden=true;
   document.getElementById("adminEditor").hidden=false;
   showAdminMessage("Sesión administrativa activa: "+ADMIN_EMAIL);
   await loadPublicInfo();await loadAdminParticipants();
  }else{
   if(session)await supabaseClient.auth.signOut();
   document.getElementById("adminLogin").hidden=false;
-  document.getElementById("passwordChangePanel").hidden=true;
+  document.getElementById("passwordSetupPanel").hidden=true;
   document.getElementById("adminEditor").hidden=true;
  }
 }
@@ -214,27 +214,9 @@ document.getElementById("adminLoginButton").addEventListener("click",async()=>{
  if(data.user?.email?.toLowerCase()!==ADMIN_EMAIL){await supabaseClient.auth.signOut();showAdminMessage("Correo no autorizado.");return}
  document.getElementById("adminPassword").value="";await refreshAdmin();
 });
-document.getElementById("verifyRecoveryLink").addEventListener("click",async()=>{
- const params=new URLSearchParams(location.search);
- const tokenHash=params.get("token_hash"),type=params.get("type");
- if(!tokenHash||type!=="recovery"){showAdminMessage("El enlace de recuperación no contiene un código válido. Solicita uno nuevo.");return}
- const button=document.getElementById("verifyRecoveryLink");button.disabled=true;showAdminMessage("Validando enlace de recuperación…");
- const {error}=await supabaseClient.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});
- button.disabled=false;
- if(error){showAdminMessage("No se pudo validar el enlace: "+error.message+". Solicita un enlace nuevo.");return}
- history.replaceState(null,"",location.pathname+"#admin");
- document.getElementById("recoveryVerifyPanel").hidden=true;
- document.getElementById("passwordChangePanel").hidden=false;
- showAdminMessage("Enlace validado. Ahora crea tu contraseña administrativa.");
-});
-document.getElementById("passwordReset").addEventListener("click",async()=>{
- const {error}=await supabaseClient.auth.signInWithOtp({email:ADMIN_EMAIL,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
- showAdminMessage(error?"No se pudo enviar el enlace de acceso: "+error.message:"Enlace de acceso enviado. Abre el correo y entra al panel; allí podrás crear tu contraseña.");
-});
-document.getElementById("adminChangePassword").addEventListener("click",()=>{
- document.getElementById("passwordChangePanel").hidden=false;
- document.getElementById("newAdminPassword").focus();
- showAdminMessage("Escribe una contraseña nueva de al menos 8 caracteres y guárdala.");
+document.getElementById("showPasswordSetup").addEventListener("click",()=>{
+ const panel=document.getElementById("passwordSetupPanel");panel.hidden=!panel.hidden;
+ if(!panel.hidden)document.getElementById("adminSetupToken").focus();
 });
 document.getElementById("saveDrawDate").addEventListener("click",async()=>{
  const button=document.getElementById("saveDrawDate"), drawDate=document.getElementById("newDrawDate").value;
@@ -253,40 +235,24 @@ document.getElementById("saveDrawDate").addEventListener("click",async()=>{
 });
 document.getElementById("adminSignOut").addEventListener("click",async()=>{await supabaseClient.auth.signOut();showAdminMessage("Sesión cerrada.");await refreshAdmin()});
 document.getElementById("saveAdminPassword").addEventListener("click",async()=>{
+ const setupToken=document.getElementById("adminSetupToken").value.trim();
  const password=document.getElementById("newAdminPassword").value;
- if(password.length<8){showAdminMessage("La contraseña debe tener al menos 8 caracteres.");return}
- const button=document.getElementById("saveAdminPassword");button.disabled=true;
- const {error}=await supabaseClient.auth.updateUser({password});
- button.disabled=false;
- if(error){showAdminMessage("No se pudo guardar la contraseña: "+error.message);return}
- document.getElementById("newAdminPassword").value="";
- document.getElementById("passwordChangePanel").hidden=true;
- showAdminMessage("Contraseña creada. En adelante entrarás con correo y contraseña.");
- await refreshAdmin();
+ if(!setupToken){showAdminMessage("Ingresa el código de configuración.");return}
+ if(password.length<12){showAdminMessage("La contraseña debe tener al menos 12 caracteres.");return}
+ const button=document.getElementById("saveAdminPassword");button.disabled=true;showAdminMessage("Configurando acceso seguro…");
+ try{
+  const response=await fetch(ADMIN_SETUP_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({setup_token:setupToken,password})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error==="invalid_or_expired_setup_code"?"El código es incorrecto, ya fue usado o venció.":result.error==="password_too_short"?"La contraseña debe tener al menos 12 caracteres.":"No se pudo configurar el acceso.");
+  document.getElementById("adminSetupToken").value="";document.getElementById("newAdminPassword").value="";
+  document.getElementById("passwordSetupPanel").hidden=true;
+  const login=await supabaseClient.auth.signInWithPassword({email:ADMIN_EMAIL,password});
+  if(login.error)throw new Error("La contraseña se guardó, pero debes iniciar sesión manualmente.");
+  showAdminMessage("Contraseña configurada. Sesión iniciada.");await refreshAdmin();
+ }catch(error){showAdminMessage(error.message)}
+ finally{button.disabled=false}
 });
-supabaseClient.auth.onAuthStateChange((event)=>{setTimeout(async()=>{
- if(event==="PASSWORD_RECOVERY"){
-  adminPanel.hidden=false;
-  document.getElementById("recoveryVerifyPanel").hidden=true;
-  document.getElementById("adminLogin").hidden=true;
-  document.getElementById("adminEditor").hidden=true;
-  document.getElementById("passwordChangePanel").hidden=false;
-  showAdminMessage("Enlace de recuperación válido. Crea tu contraseña administrativa.");
-  adminPanel.scrollIntoView({behavior:"smooth",block:"center"});
- }else{await refreshAdmin()}
-},0)});
-(async()=>{
- await loadPublicInfo();await refreshAdmin();
- const params=new URLSearchParams(location.search);
- if(params.get("type")==="recovery"&&params.get("token_hash")){
-  adminPanel.hidden=false;
-  document.getElementById("adminLogin").hidden=true;
-  document.getElementById("adminEditor").hidden=true;
-  document.getElementById("passwordChangePanel").hidden=true;
-  document.getElementById("recoveryVerifyPanel").hidden=false;
-  showAdminMessage("Pulsa Validar enlace y continuar para activar el formulario de contraseña.");
-  adminPanel.scrollIntoView({behavior:"smooth",block:"center"});
- }
-})();
+supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAdmin,0)});
+(async()=>{await loadPublicInfo();await refreshAdmin()})();
 </script>
 </body></html>

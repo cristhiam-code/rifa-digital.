@@ -191,6 +191,7 @@ function showAdminMessage(text){adminMessage.textContent=text}
 async function refreshAdmin(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL){
+  adminPanel.hidden=false;
   document.getElementById("adminLogin").hidden=true;
   document.getElementById("passwordChangePanel").hidden=true;
   document.getElementById("adminEditor").hidden=false;

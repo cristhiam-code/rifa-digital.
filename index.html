@@ -120,7 +120,12 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const IS_PRODUCTION = location.hostname === "rifa-digital-drosalud.vercel.app";
+const PRODUCTION_HOSTNAMES = new Set([
+  "rifa-digital-drosalud.vercel.app",
+  "rifa-digital-kappa.vercel.app",
+  "rifa-digital-git-main-drosalud.vercel.app"
+]);
+const IS_PRODUCTION = PRODUCTION_HOSTNAMES.has(location.hostname.toLowerCase());
 const SUPABASE_URL = IS_PRODUCTION
   ? "https://ajdwwfojfmwcbcctkhgv.supabase.co"
   : "https://ohnmmvkcsaxycjgbnjuo.supabase.co";

@@ -126,13 +126,20 @@ Deno.serve(async (req: Request) => {
     return json({ error: "reservation_payment_unavailable" }, 503, origin);
   }
 
+  const isProductionProject = supabaseUrl.includes("ajdwwfojfmwcbcctkhgv");
   return json({
     success: true,
     number: result.ticket_number,
     reservation_expires_at: result.reservation_expires_at,
     amount_cop: payment.amount_cop,
-    payment_method: "Nequi",
-    payment_key: "@3112581564",
-    payment_phone: "3112581564",
+    ...(isProductionProject ? {
+      payment_method: "Nequi",
+      payment_key: "@3112581564",
+      payment_phone: "3112581564",
+    } : {
+      payment_method: null,
+      payment_key: null,
+      payment_phone: null,
+    }),
   }, 200, origin);
 });

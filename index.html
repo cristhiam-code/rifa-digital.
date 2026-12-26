@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<div class="notice" id="globalNotice">Consultando estado de las inscripciones…</div>
+<div class="notice" id="globalNotice">ENTORNO DE PRUEBAS · No realizar pagos ni transferencias.</div>
 <div class="wrap">
 <header><div class="brand"><div class="logo">R</div><div><strong>RIFA DIGITAL</strong><small>Una oportunidad para ganar</small></div></div><span class="pill" id="drawDateBadge">Cargando fecha del sorteo…</span></header>
 <main>
@@ -69,7 +69,7 @@
 </div>
 <div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
-<div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
+<div class="admin-payment"><strong>Entorno de pruebas</strong><p>No se reciben pagos reales en este entorno.</p></div>
 <section class="admin-participants">
 <div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
 <div class="admin-participant-tools">
@@ -104,8 +104,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://ajdwwfojfmwcbcctkhgv.supabase.co";
-const SUPABASE_KEY="sb_publishable_wGh5yRpMSXrBYQUaq9y21Q_7MI9wviB";
+const SUPABASE_URL="https://ohnmmvkcsaxycjgbnjuo.supabase.co";
+const SUPABASE_KEY="sb_publishable_gT5H9xKVBl1mi1gdLSCJPg_6jbMlCK5";
 const PUBLIC_INFO_URL=SUPABASE_URL+"/functions/v1/raffle-public-info";
 const PUBLIC_RESERVE_URL=SUPABASE_URL+"/functions/v1/raffle-public-reserve";
 const ADMIN_UPDATE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-settings";
@@ -293,7 +293,7 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
   const result=await response.json();
   if(!response.ok){if(result.error==="ticket_unavailable")throw new Error("Ese número acaba de ser reservado. Elige otro disponible.");if(result.error==="reservations_not_open")throw new Error("Las inscripciones están cerradas.");throw new Error("No se pudo completar la reserva. Revisa tus datos e inténtalo nuevamente.");}
   const expiry=new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date(result.reservation_expires_at));
-  message.textContent="¡Reserva creada! Número "+String(result.number).padStart(2,"0")+". Tienes hasta el "+expiry+" para transferir "+formatCOP(result.amount_cop)+" a Nequi. Llave: @3112581564 · Número: 3112581564. Tu número quedará pagado solo después de que el administrador verifique el ingreso.";
+  message.textContent="Reserva de prueba creada. Número "+String(result.number).padStart(2,"0")+". Importe simulado: "+formatCOP(result.amount_cop)+". No realices ninguna transferencia.";
   selectedNumber=null;document.getElementById("selected").value="";document.getElementById("reservationForm").reset();
   await loadPublicInfo();
  }catch(error){message.textContent=error.message}
@@ -330,6 +330,7 @@ document.getElementById("adminLoginButton").addEventListener("click",async()=>{
  if(data.user?.email?.toLowerCase()!==ADMIN_EMAIL){await supabaseClient.auth.signOut();showAdminMessage("Correo no autorizado.");return}
  document.getElementById("adminPassword").value="";await refreshAdmin();
 });
+document.getElementById("showPasswordSetup").hidden=true;
 document.getElementById("showPasswordSetup").addEventListener("click",()=>{
  const panel=document.getElementById("passwordSetupPanel");panel.hidden=!panel.hidden;
  if(!panel.hidden)document.getElementById("adminSetupToken").focus();

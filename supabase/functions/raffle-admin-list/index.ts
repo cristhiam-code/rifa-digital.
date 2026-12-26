@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set([
   "https://rifa-digital-drosalud.vercel.app",
+  "https://rifa-digital-kappa.vercel.app",
   "https://rifa-digital-git-main-drosalud.vercel.app",
 ]);
 

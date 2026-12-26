@@ -72,13 +72,20 @@ Deno.serve(async (req: Request) => {
 
   const { data: settings, error: settingsError } = await admin
     .from("raffle_settings")
-    .select("legal_status, sales_enabled, ticket_price_cop")
+    .select("legal_status, sales_enabled, ticket_price_cop, draw_date")
     .eq("singleton", true)
     .single();
 
   if (settingsError || !settings) return json({ error: "raffle_settings_unavailable" }, 503, origin);
   if (settings.legal_status !== "verified" || settings.sales_enabled !== true) {
     return json({ error: "reservations_not_open" }, 403, origin);
+  }
+  const reservationDeadline = new Date(`${settings.draw_date}T22:00:00-05:00`);
+  if (!settings.draw_date || Number.isNaN(reservationDeadline.getTime())) {
+    return json({ error: "raffle_settings_unavailable" }, 503, origin);
+  }
+  if (Date.now() >= reservationDeadline.getTime()) {
+    return json({ error: "reservation_deadline_passed" }, 403, origin);
   }
 
   const clientIp = req.headers.get("cf-connecting-ip")

@@ -10,6 +10,16 @@ function cors(origin: string | null) {
   const allowed = origin && allowedOrigins.has(origin) ? origin : "https://rifa-digital-drosalud.vercel.app";
   return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json" };
 }
+function bogotaDateISO(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
 function json(body: unknown, status: number, origin: string | null) {
   return new Response(JSON.stringify(body), { status, headers: cors(origin) });
 }
@@ -44,7 +54,7 @@ Deno.serve(async (req: Request) => {
   if (typeof drawDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(drawDate)) return json({ error: "invalid_date_format" }, 400, origin);
   const parsed = new Date(drawDate + "T00:00:00.000Z");
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== drawDate) return json({ error: "invalid_calendar_date" }, 400, origin);
-  if (drawDate < new Date().toISOString().slice(0, 10)) return json({ error: "draw_date_must_not_be_in_the_past" }, 400, origin);
+  if (drawDate < bogotaDateISO()) return json({ error: "draw_date_must_not_be_in_the_past" }, 400, origin);
   if (!drawSource || drawSource.length > 120) return json({ error: "invalid_draw_source" }, 400, origin);
   if (organizerName.length < 2 || organizerName.length > 120) return json({ error: "invalid_organizer_name" }, 400, origin);
   if (organizerPhone.replace(/\D/g, "").length < 7 || organizerPhone.length > 20) return json({ error: "invalid_organizer_phone" }, 400, origin);

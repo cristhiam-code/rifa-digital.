@@ -267,7 +267,7 @@ function lookupWinner(){
  const raw=input.value.trim();
  result.className="admin-winner-result";
  result.textContent="";
- if(!/^\\d{2}$/.test(raw)){
+ if(!/^\d{2}$/.test(raw)){
   result.textContent="Ingresa exactamente dos cifras, entre 00 y 99.";
   input.focus();
   return;
@@ -296,7 +296,7 @@ function lookupWinner(){
 }
 document.getElementById("adminWinnerSearch").addEventListener("click",lookupWinner);
 document.getElementById("adminWinnerNumber").addEventListener("input",event=>{
- event.target.value=event.target.value.replace(/\\D/g,"").slice(0,2);
+ event.target.value=event.target.value.replace(/\D/g,"").slice(0,2);
 });
 document.getElementById("adminWinnerNumber").addEventListener("keydown",event=>{
  if(event.key==="Enter"){event.preventDefault();lookupWinner()}

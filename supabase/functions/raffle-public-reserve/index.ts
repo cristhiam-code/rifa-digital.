@@ -5,6 +5,7 @@ const allowedOrigins = new Set([
   "https://rifa-digital-kappa.vercel.app",
   "https://rifa-digital-git-main-drosalud.vercel.app",
   "https://rifa-digital-git-feat-public-reservation-flow-drosalud.vercel.app",
+  "https://rifa-digital-git-feat-admin-raffle-settings-drosalud.vercel.app",
 ]);
 
 function headers(origin: string | null) {

@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<div class="notice" id="globalNotice">Consultando estado de las inscripciones…</div>
+<div class="notice" id="globalNotice" hidden></div>
 <div class="wrap">
 <header><div class="brand"><div class="logo">R</div><div><strong>RIFA DIGITAL</strong><small>Una oportunidad para ganar</small></div></div><span class="pill" id="drawDateBadge">Cargando fecha del sorteo…</span></header>
 <main>
@@ -69,7 +69,7 @@
 </div>
 <div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
-<div class="admin-payment"><strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p></div>
+<div class="admin-payment" id="adminPaymentInfo"></div>
 <section class="admin-participants">
 <div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
 <div class="admin-participant-tools">
@@ -85,8 +85,17 @@
 </div>
 <p class="muted admin-table-hint">Selecciona una fila para consultar el detalle del número.</p>
 </section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
-<div class="field" style="margin-top:20px"><label for="newDrawDate">Nueva fecha del sorteo</label><input id="newDrawDate" type="date"></div>
-<button class="disabled-btn" id="saveDrawDate" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar nueva fecha</button>
+<h4 style="margin-top:22px">Configuración de la rifa</h4>
+<p class="muted">Los 100 números (00–99) son fijos. Los cambios se aplican a las nuevas reservas; los pagos ya registrados conservan su importe.</p>
+<div class="form-grid">
+<div class="field"><label for="newTicketPrice">Precio por número (COP)</label><input id="newTicketPrice" type="number" min="1" max="100000000" step="1000" inputmode="numeric"></div>
+<div class="field"><label for="newPrizeAmount">Valor del premio (COP)</label><input id="newPrizeAmount" type="number" min="1" max="1000000000" step="1000" inputmode="numeric"></div>
+<div class="field"><label for="newDrawDate">Fecha del sorteo</label><input id="newDrawDate" type="date"></div>
+<div class="field"><label for="newDrawSource">Lotería o método del sorteo</label><input id="newDrawSource" type="text" maxlength="120"></div>
+<div class="field"><label for="newOrganizerName">Nombre del organizador</label><input id="newOrganizerName" type="text" maxlength="120"></div>
+<div class="field"><label for="newOrganizerPhone">Teléfono de contacto</label><input id="newOrganizerPhone" type="tel" maxlength="20"></div>
+</div>
+<button class="disabled-btn" id="saveRaffleSettings" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar configuración</button>
 <button class="disabled-btn" id="adminSignOut" type="button" style="margin-top:8px">Cerrar sesión administrativa</button>
 </div>
 <p id="adminMessage" role="status" aria-live="polite"></p>
@@ -95,8 +104,21 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://ajdwwfojfmwcbcctkhgv.supabase.co";
-const SUPABASE_KEY="sb_publishable_wGh5yRpMSXrBYQUaq9y21Q_7MI9wviB";
+const IS_PRODUCTION = location.hostname === "rifa-digital-drosalud.vercel.app";
+const SUPABASE_URL = IS_PRODUCTION
+  ? "https://ajdwwfojfmwcbcctkhgv.supabase.co"
+  : "https://ohnmmvkcsaxycjgbnjuo.supabase.co";
+const SUPABASE_KEY = IS_PRODUCTION
+  ? "sb_publishable_wGh5yRpMSXrBYQUaq9y21Q_7MI9wviB"
+  : "sb_publishable_gT5H9xKVBl1mi1gdLSCJPg_6jbMlCK5";
+const globalNotice = document.getElementById("globalNotice");
+if (!IS_PRODUCTION) {
+  globalNotice.hidden = false;
+  globalNotice.textContent = "ENTORNO DE PRUEBAS · No realizar pagos ni transferencias.";
+}
+document.getElementById("adminPaymentInfo").innerHTML = IS_PRODUCTION
+  ? '<strong>Pago por Nequi</strong><p>Llave: <b>@3112581564</b></p><p>Número: <b>3112581564</b></p><p>Verifica el ingreso en tu cuenta antes de marcar un número como pagado.</p>'
+  : '<strong>Entorno de pruebas</strong><p>No se reciben pagos reales en este entorno.</p>';
 const PUBLIC_INFO_URL=SUPABASE_URL+"/functions/v1/raffle-public-info";
 const PUBLIC_RESERVE_URL=SUPABASE_URL+"/functions/v1/raffle-public-reserve";
 const ADMIN_UPDATE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-settings";
@@ -210,8 +232,22 @@ async function loadAdminParticipants(){
  }catch(error){target.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No fue posible cargar los participantes: "+error.message;tr.append(td);target.append(tr)}
 }
 
+function showConfirmDialog({title,message,confirmText="Confirmar",cancelText="Cancelar"}){
+ return new Promise(resolve=>{
+  const dialog=document.createElement("dialog");dialog.setAttribute("aria-labelledby","app-confirm-title");dialog.style.cssText="width:min(calc(100% - 32px),440px);padding:0;border:1px solid #49617e;border-radius:18px;background:#121d2e;color:#f4f7fb;box-shadow:0 24px 80px #0009";
+  const content=document.createElement("div");content.style.cssText="padding:22px";
+  const heading=document.createElement("h3");heading.id="app-confirm-title";heading.textContent=title;heading.style.cssText="margin:0 0 10px;font-size:19px";
+  const body=document.createElement("p");body.textContent=message;body.style.cssText="margin:0;color:#c4cfdd;line-height:1.55";
+  const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent=cancelText;cancel.style.cssText="padding:11px 16px;border:1px solid #49617e;border-radius:10px;background:#172438;color:#f4f7fb;font:inherit;font-weight:700";
+  const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.style.cssText="padding:11px 16px;border:0;border-radius:10px;background:#c99a45;color:#172033;font:inherit;font-weight:800";
+  let settled=false;const finish=value=>{if(settled)return;settled=true;dialog.close();dialog.remove();resolve(value)};
+  cancel.addEventListener("click",()=>finish(false));confirm.addEventListener("click",()=>finish(true));dialog.addEventListener("cancel",event=>{event.preventDefault();finish(false)});dialog.addEventListener("click",event=>{if(event.target===dialog)finish(false)});
+  actions.append(cancel,confirm);content.append(heading,body,actions);dialog.append(content);document.body.append(dialog);dialog.showModal();cancel.focus();
+ });
+}
 async function markTicketPaid(number,button){
- if(!window.confirm("¿Confirmas que recibiste el pago de $20.000 por el número "+String(number).padStart(2,"0")+" en Nequi?"))return;
+ const participant=adminParticipantsByNumber.get(Number(number));const expectedAmount=Number(participant?.amount_cop||0);if(!Number.isSafeInteger(expectedAmount)||expectedAmount<1){showAdminMessage("No se pudo verificar el importe asociado a esta reserva.");return}if(!(await showConfirmDialog({title:"Confirmar pago recibido",message:"¿Verificaste en Nequi que recibiste "+formatCOP(expectedAmount)+" por el número "+String(number).padStart(2,"0")+"?",confirmText:"Sí, confirmar pago"})))return;
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){showAdminMessage("La sesión expiró. Vuelve a iniciar sesión.");await refreshAdmin();return}
  button.disabled=true;
@@ -233,7 +269,7 @@ async function loadPublicInfo(){
   const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY}});
   if(!response.ok)throw new Error("No se pudo consultar la información pública.");
   const data=await response.json(), r=data.raffle;
-  document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
+  document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
   reservationsEnabled=data.reservations_enabled===true;
   document.getElementById("name").disabled=!reservationsEnabled;
   document.getElementById("phone").disabled=!reservationsEnabled;
@@ -270,7 +306,7 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
   const result=await response.json();
   if(!response.ok){if(result.error==="ticket_unavailable")throw new Error("Ese número acaba de ser reservado. Elige otro disponible.");if(result.error==="reservations_not_open")throw new Error("Las inscripciones están cerradas.");throw new Error("No se pudo completar la reserva. Revisa tus datos e inténtalo nuevamente.");}
   const expiry=new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date(result.reservation_expires_at));
-  message.textContent="¡Reserva creada! Número "+String(result.number).padStart(2,"0")+". Tienes hasta el "+expiry+" para transferir "+formatCOP(result.amount_cop)+" a Nequi. Llave: @3112581564 · Número: 3112581564. Tu número quedará pagado solo después de que el administrador verifique el ingreso.";
+  message.textContent=IS_PRODUCTION?"¡Reserva creada! Número "+String(result.number).padStart(2,"0")+". Tienes hasta el "+expiry+" para transferir "+formatCOP(result.amount_cop)+" a Nequi. Llave: @3112581564 · Número: 3112581564. Tu número quedará pagado solo después de que el administrador verifique el ingreso.":"Reserva de prueba creada. Número "+String(result.number).padStart(2,"0")+". Importe simulado: "+formatCOP(result.amount_cop)+". No realices ninguna transferencia.";
   selectedNumber=null;document.getElementById("selected").value="";document.getElementById("reservationForm").reset();
   await loadPublicInfo();
  }catch(error){message.textContent=error.message}
@@ -307,21 +343,32 @@ document.getElementById("adminLoginButton").addEventListener("click",async()=>{
  if(data.user?.email?.toLowerCase()!==ADMIN_EMAIL){await supabaseClient.auth.signOut();showAdminMessage("Correo no autorizado.");return}
  document.getElementById("adminPassword").value="";await refreshAdmin();
 });
+document.getElementById("showPasswordSetup").hidden=true;
 document.getElementById("showPasswordSetup").addEventListener("click",()=>{
  const panel=document.getElementById("passwordSetupPanel");panel.hidden=!panel.hidden;
  if(!panel.hidden)document.getElementById("adminSetupToken").focus();
 });
-document.getElementById("saveDrawDate").addEventListener("click",async()=>{
- const button=document.getElementById("saveDrawDate"), drawDate=document.getElementById("newDrawDate").value;
- if(!drawDate){showAdminMessage("Selecciona una fecha.");return}
+document.getElementById("saveRaffleSettings").addEventListener("click",async()=>{
+ const button=document.getElementById("saveRaffleSettings");
+ const payload={
+  ticket_price_cop:Number(document.getElementById("newTicketPrice").value),
+  prize_amount_cop:Number(document.getElementById("newPrizeAmount").value),
+  draw_date:document.getElementById("newDrawDate").value,
+  draw_source:document.getElementById("newDrawSource").value.trim(),
+  organizer_name:document.getElementById("newOrganizerName").value.trim(),
+  organizer_phone:document.getElementById("newOrganizerPhone").value.trim()
+ };
+ if(!Number.isSafeInteger(payload.ticket_price_cop)||payload.ticket_price_cop<1||payload.ticket_price_cop>100000000){showAdminMessage("El precio por número no es válido.");return}
+ if(!Number.isSafeInteger(payload.prize_amount_cop)||payload.prize_amount_cop<1||payload.prize_amount_cop>1000000000){showAdminMessage("El valor del premio no es válido.");return}
+ if(!payload.draw_date||!payload.draw_source||!payload.organizer_name||!payload.organizer_phone){showAdminMessage("Completa todos los campos.");return}
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(!session){showAdminMessage("La sesión expiró. Solicita un nuevo enlace.");await refreshAdmin();return}
- button.disabled=true;showAdminMessage("Guardando fecha…");
+ if(!session){showAdminMessage("La sesión expiró. Vuelve a iniciar sesión.");await refreshAdmin();return}
+ button.disabled=true;showAdminMessage("Guardando configuración…");
  try{
-  const response=await fetch(ADMIN_UPDATE_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({draw_date:drawDate})});
+  const response=await fetch(ADMIN_UPDATE_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json();
-  if(!response.ok)throw new Error(result.error||"No se pudo guardar la fecha.");
-  showAdminMessage("Fecha actualizada correctamente: "+dateLong(result.draw_date));
+  if(!response.ok)throw new Error(result.error||"No se pudo guardar la configuración.");
+  showAdminMessage("Configuración actualizada. Los importes de reservas existentes no se modificaron.");
   await loadPublicInfo();
  }catch(error){showAdminMessage("Error: "+error.message)}
  finally{button.disabled=false}

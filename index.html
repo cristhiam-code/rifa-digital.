@@ -16,9 +16,9 @@
 <meta property="og:title" content="Rifa Digital · Gana $1.000.000">
 <meta property="og:description" content="Participa por un premio de $1.000.000. Número a $20.000 COP. Sorteo el 16 de enero de 2027 con la Lotería de Boyacá.">
 <meta property="og:url" content="https://rifa-digital-drosalud.vercel.app/">
-<meta property="og:image" content="https://rifa-digital-drosalud.vercel.app/public/og-rifa.svg?v=2">
+<meta property="og:image" content="https://rifa-digital-drosalud.vercel.app/og-rifa.png?v=3">
 <meta property="og:image:secure_url" content="https://rifa-digital-drosalud.vercel.app/public/og-rifa.svg?v=2">
-<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -425,7 +425,7 @@ document.getElementById("shareBoardButton").addEventListener("click",async()=>{
 async function loadPublicInfo(){
  const msg=document.getElementById("inventoryMessage");
  try{
-  const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY}});
+  const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY},cache:"no-store"});
   if(!response.ok)throw new Error("No se pudo consultar la información pública.");
   const data=await response.json(), r=data.raffle;
   document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);

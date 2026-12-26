@@ -523,7 +523,7 @@ document.getElementById("adminLoginButton").addEventListener("click",async()=>{
  if(data.user?.email?.toLowerCase()!==ADMIN_EMAIL){await supabaseClient.auth.signOut();showAdminMessage("Correo no autorizado.");return}
  document.getElementById("adminPassword").value="";await refreshAdmin();
 });
-document.getElementById("showPasswordSetup").hidden=true;
+document.getElementById("showPasswordSetup").hidden=false;
 document.getElementById("showPasswordSetup").addEventListener("click",()=>{
  const panel=document.getElementById("passwordSetupPanel");panel.hidden=!panel.hidden;
  if(!panel.hidden)document.getElementById("adminSetupToken").focus();

@@ -357,7 +357,6 @@ async function markTicketPaid(number,button){
   button.disabled=false;
  }
 }
-async 
 async function shareTicketBoard(raffle,tickets){
  const button=document.getElementById("shareBoardButton");
  const status=document.getElementById("shareBoardStatus");
@@ -416,7 +415,7 @@ document.getElementById("shareBoardButton").addEventListener("click",async()=>{
  }catch(error){status.textContent=error.message;}
 });
 
-function loadPublicInfo(){
+async function loadPublicInfo(){
  const msg=document.getElementById("inventoryMessage");
  try{
   const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY}});

@@ -362,9 +362,9 @@ async function markTicketPaid(number,button){
 }
 function buildPaymentReminderUrl(participant,number){
  const digits=String(participant?.phone||"").replace(/\D/g,"");
- const phone=digits.length===10?"57"+digits:digits;
+ const phone=digits.length===10?"57"+digits:digits.length===12&&digits.startsWith("57")?digits:null;
  const amount=Number(participant?.amount_cop||0);
- if(phone.length<11||phone.length>15||!Number.isSafeInteger(amount)||amount<1)return null;
+ if(!phone||!Number.isSafeInteger(amount)||amount<1)return null;
  const name=String(participant?.full_name||"").trim();
  const greeting=name?"¡Hola, "+name+"!":"¡Hola!";
  const message=greeting+" ¿Cómo estás? Te recuerdo que tienes reservado el número "+String(number).padStart(2,"0")+" de la rifa. Puedes realizar el pago de "+formatCOP(amount)+" por Nequi al número 3112581564. Cuando realices el pago, envíame el comprobante por este medio para verificarlo y confirmar tu participación. ¡Muchas gracias!";

@@ -67,7 +67,12 @@
 .admin-winner-result.is-paid{border-color:#39795e;color:#c4f5df}
 .admin-winner-result.is-pending{border-color:#a77c35;color:#ffe6b0}
 .admin-winner-result strong{color:var(--text)}
-@media(max-width:520px){.admin-winner-form{grid-template-columns:1fr}.admin-winner-form button{width:100%}}</style>
+@media(max-width:520px){.admin-winner-form{grid-template-columns:1fr}.admin-winner-form button{width:100%}}
+.share-board-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.share-board-button{border:0;border-radius:11px;padding:13px 18px;background:#c99a45;color:#172033;font:inherit;font-weight:850;cursor:pointer}
+.share-board-button:disabled{opacity:.6;cursor:wait}
+.share-board-help{font-size:12px;color:var(--muted);margin:8px 0 0}
+</style>
 </head>
 <body>
 <div class="notice" id="globalNotice" hidden></div>
@@ -78,7 +83,13 @@
 <div class="panel"><div class="eyebrow">Participa y gana</div><h1>Tu próximo millón puede estar aquí.</h1><p>Una rifa de 100 números. Elige tu número, registra tus datos y realiza el pago hasta las 10:00 p. m. del día del sorteo.</p><div class="facts"><div class="fact"><small>Valor por número</small><b id="ticketPrice">$20.000 COP</b></div><div class="fact"><small>Números disponibles</small><b>00 al 99</b></div><div class="fact"><small>Sorteo</small><b id="drawDateLong">16 de enero de 2027</b></div></div></div>
 <div class="prize"><div class="eyebrow">Premio principal</div><div class="amount" id="prizeAmount">$1.000.000</div><div class="muted">Un millón de pesos colombianos</div><div class="facts"><div class="fact"><small>Referencia</small><b id="drawSource">Lotería de Boyacá</b></div></div></div>
 </section>
-<section><div class="section-head"><div><h2>Elige tu número</h2><p id="inventoryMessage">Consultando disponibilidad de números…</p></div><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente de pago</span><span><i class="dot paid"></i>Pagado · vendido</span></div></div><div class="ticket-grid" id="tickets" aria-label="Números de la rifa"></div></section>
+<section><div class="section-head"><div><h2>Elige tu número</h2><p id="inventoryMessage">Consultando disponibilidad de números…</p></div><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente de pago</span><span><i class="dot paid"></i>Pagado · vendido</span></div></div><div class="ticket-grid" id="tickets" aria-label="Números de la rifa"></div>
+<div class="share-board-actions">
+ <button class="share-board-button" id="shareBoardButton" type="button">Compartir cartón</button>
+ <span class="muted" id="shareBoardStatus" role="status" aria-live="polite"></span>
+</div>
+<p class="share-board-help">Genera una imagen con la disponibilidad consultada en este momento. Los estados pueden cambiar; confirma antes de separar un número.</p>
+</section>
 <section class="two-col">
 <div class="info"><h3>Datos del participante</h3><p id="reservationHelp">Selecciona un número disponible. Tienes hasta las 10:00 p. m. del día del sorteo para pagar.</p><form id="reservationForm"><div class="form-grid"><div class="field full"><label for="name">Nombre completo</label><input id="name" name="full_name" placeholder="Tu nombre completo" autocomplete="name" minlength="2" maxlength="120" required disabled></div><div class="field full"><label for="phone">Teléfono</label><input id="phone" name="phone" type="tel" placeholder="Tu número de contacto" autocomplete="tel" minlength="7" maxlength="20" required disabled></div><div class="field full"><label for="selected">Número seleccionado</label><input id="selected" placeholder="Selecciona un número arriba" readonly required></div></div><label class="consent"><input id="privacyConsent" type="checkbox" required disabled> Acepto el tratamiento de mis datos personales para gestionar mi participación en esta rifa.</label><button class="disabled-btn" id="reserveButton" type="submit" disabled>Inscripciones cerradas temporalmente</button></form><p id="reservationMessage" role="status" aria-live="polite" class="muted"></p></div>
 <div class="info"><h3>Organizador</h3><p><strong id="organizerName" style="color:var(--text)">Cristhiam Adrian Botero</strong></p><p>Contacto: <span id="organizerPhone">3112581564</span></p><p>Correo: <span id="organizerEmail">cristhiam.code@gmail.com</span></p><p>Los requisitos legales y permisos aplicables deben verificarse antes de abrir inscripciones o recibir pagos.</p></div>
@@ -346,7 +357,66 @@ async function markTicketPaid(number,button){
   button.disabled=false;
  }
 }
-async function loadPublicInfo(){
+async 
+async function shareTicketBoard(raffle,tickets){
+ const button=document.getElementById("shareBoardButton");
+ const status=document.getElementById("shareBoardStatus");
+ button.disabled=true;status.textContent="Preparando imagen…";
+ try{
+  const byNumber=new Map((tickets||[]).map(ticket=>[Number(ticket.number),ticket.status]));
+  const counts={available:0,reserved:0,paid:0};
+  for(let n=0;n<100;n++){const state=byNumber.get(n)||"available";if(Object.hasOwn(counts,state))counts[state]++;}
+  const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1580;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#0b1220";ctx.fillRect(0,0,canvas.width,canvas.height);
+  const glow=ctx.createRadialGradient(930,70,10,930,70,650);glow.addColorStop(0,"#30496a");glow.addColorStop(1,"#0b1220");ctx.fillStyle=glow;ctx.fillRect(0,0,1200,1580);
+  ctx.fillStyle="#f5c66b";ctx.font="800 30px Arial";ctx.fillText("RIFA DIGITAL",76,88);
+  ctx.fillStyle="#f4f7fb";ctx.font="800 62px Arial";ctx.fillText("Cartón de números",76,170);
+  ctx.fillStyle="#f5c66b";ctx.font="800 48px Arial";ctx.fillText(formatCOP(raffle.prize_amount_cop),76,245);
+  ctx.fillStyle="#c4cfdd";ctx.font="26px Arial";ctx.fillText("Sorteo: "+dateLong(raffle.draw_date)+" · "+raffle.draw_source,76,300);
+  const legend=[["#173c32","#c4f5df","Disponible: "+counts.available],["#49391f","#ffe6b0","Reservado: "+counts.reserved],["#193b59","#c8e5ff","Pagado: "+counts.paid]];
+  let lx=76;
+  for(const [bg,fg,label] of legend){ctx.fillStyle=bg;ctx.fillRect(lx,340,310,58);ctx.fillStyle=fg;ctx.font="bold 21px Arial";ctx.fillText(label,lx+16,377);lx+=340;}
+  const startX=76,startY=445,cellW=104,cellH=83,gap=7;
+  for(let n=0;n<100;n++){
+   const state=byNumber.get(n)||"available";
+   const colors=state==="paid"?["#193b59","#c8e5ff"]:state==="reserved"?["#49391f","#ffe6b0"]:["#173c32","#c4f5df"];
+   const col=n%10,row=Math.floor(n/10),x=startX+col*(cellW+gap),y=startY+row*(cellH+gap);
+   ctx.fillStyle=colors[0];ctx.fillRect(x,y,cellW,cellH);
+   ctx.strokeStyle=state==="paid"?"#3979a8":state==="reserved"?"#a77c35":"#39795e";ctx.lineWidth=2;ctx.strokeRect(x,y,cellW,cellH);
+   ctx.fillStyle=colors[1];ctx.font="800 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(n).padStart(2,"0"),x+cellW/2,y+cellH/2);
+  }
+  ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#f4f7fb";ctx.font="bold 24px Arial";ctx.fillText("Valor por número: "+formatCOP(raffle.ticket_price_cop),76,1370);
+  const updated=new Intl.DateTimeFormat("es-CO",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date());
+  ctx.fillStyle="#c4cfdd";ctx.font="20px Arial";ctx.fillText("Disponibilidad consultada: "+updated,76,1420);
+  ctx.fillStyle="#f5c66b";ctx.font="bold 20px Arial";ctx.fillText("Confirma disponibilidad antes de separar tu número.",76,1470);
+  ctx.fillStyle="#9aa9bd";ctx.font="18px Arial";ctx.fillText("Rifa Digital · "+location.origin,76,1520);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("No se pudo crear la imagen.")),"image/png"));
+  const file=new File([blob],"carton-rifa-digital.png",{type:"image/png"});
+  if(navigator.canShare?.({files:[file]})&&navigator.share){
+   try{await navigator.share({files:[file],title:"Cartón Rifa Digital",text:"Consulta los números y confirma disponibilidad antes de separar."});status.textContent="Imagen lista para compartir.";}
+   catch(error){if(error.name==="AbortError"){status.textContent="Compartir cancelado.";}else{downloadTicketBoard(blob);status.textContent="Imagen descargada para compartir por WhatsApp.";}}
+  }else{downloadTicketBoard(blob);status.textContent="Imagen descargada. Ya puedes adjuntarla en WhatsApp.";}
+ }catch(error){status.textContent="No se pudo generar el cartón: "+error.message;}
+ finally{button.disabled=false;}
+}
+function downloadTicketBoard(blob){
+ const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="carton-rifa-digital.png";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.getElementById("shareBoardButton").addEventListener("click",async()=>{
+ const status=document.getElementById("shareBoardStatus");
+ status.textContent="Actualizando disponibilidad…";
+ try{
+  const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY},cache:"no-store"});
+  if(!response.ok)throw new Error("No se pudo consultar la disponibilidad actual.");
+  const data=await response.json();
+  if(!data.raffle||!Array.isArray(data.tickets))throw new Error("La respuesta no contiene el inventario completo.");
+  await shareTicketBoard(data.raffle,data.tickets);
+ }catch(error){status.textContent=error.message;}
+});
+
+function loadPublicInfo(){
  const msg=document.getElementById("inventoryMessage");
  try{
   const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY}});

@@ -32,17 +32,6 @@
 @media(max-width:720px){.hero,.two-col{grid-template-columns:1fr}.ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.ticket{min-height:45px}.section-head{align-items:start;flex-direction:column}.legend{flex-wrap:wrap}.panel,.prize{padding:20px}}
 .ticket[title="Reservado temporalmente"]{background:#3d3526;border-color:#80602a;color:#ffe6b0}.ticket[title="Pagado"]{color:#c4f5df}.admin-ticket-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:12px}.admin-ticket{font-size:11px;cursor:pointer;min-height:48px;padding:5px}.admin-ticket.paid{background:#24513f;border-color:#39795e;color:#c4f5df;cursor:default}.admin-ticket.reserved{background:#3d3526;border-color:#80602a;color:#ffe6b0}.admin-list{display:grid;gap:8px;margin:12px 0}.admin-row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:#0c1726;border:1px solid var(--line);border-radius:10px;padding:10px}.admin-row small{display:block;color:var(--muted)}.admin-row .state{font-size:11px;font-weight:800;color:var(--gold)}.admin-payment{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}.admin-payment strong{color:var(--gold)}@media(max-width:720px){.admin-ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}.admin-ticket.available{background:#173c32;border-color:#39795e;color:#c4f5df}.admin-ticket.reserved{background:#49391f;border-color:#a77c35;color:#ffe6b0}.admin-ticket.paid{background:#193b59;border-color:#3979a8;color:#c8e5ff}#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}
 
-.bulk-reminders{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#0c1726}
-.bulk-reminders h4{margin:0 0 5px}.bulk-reminders p{margin:5px 0 12px;color:var(--muted);font-size:12px}
-.bulk-reminder-stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-.bulk-reminder-stat{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#111f31}
-.bulk-reminder-stat strong{display:block;font-size:20px;color:var(--gold)}
-.bulk-reminder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.bulk-reminder-actions button{border:0;border-radius:10px;padding:12px 14px;font:inherit;font-weight:800;cursor:pointer}
-.bulk-reminder-start{background:#16845b;color:#fff}.bulk-reminder-next{background:#c99a45;color:#172033}
-.bulk-reminder-actions button:disabled{opacity:.45;cursor:not-allowed}
-.bulk-reminder-status{margin-top:10px;color:var(--muted);font-size:12px}
-
 .admin-participants{margin:12px 0 22px;border:1px solid var(--line);border-radius:14px;background:#0c1726;padding:14px}
 .admin-participants-head h4{margin:0 0 3px}.admin-participants-head p{margin:0 0 12px;font-size:12px}
 .admin-participant-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(130px,180px) minmax(130px,180px);gap:9px;margin-bottom:12px}
@@ -117,19 +106,7 @@
 <div id="adminEditor" hidden>
 <div class="admin-payment" id="adminPaymentInfo"></div>
 
-<section class="bulk-reminders" aria-labelledby="bulkReminderTitle">
- <h4 id="bulkReminderTitle">Recordatorios de pago por WhatsApp</h4>
- <p>Prepara una ronda con todas las reservas activas que siguen pendientes. Los participantes pagados y las reservas vencidas se excluyen.</p>
- <div class="bulk-reminder-stats">
-  <div class="bulk-reminder-stat"><strong id="bulkReminderCount">—</strong><span>Pendientes activos</span></div>
-  <div class="bulk-reminder-stat"><strong id="bulkReminderOpened">0</strong><span>Chats abiertos</span></div>
- </div>
- <div class="bulk-reminder-actions">
-  <button type="button" class="bulk-reminder-start" id="startBulkReminders">Preparar recordatorios</button>
-  <button type="button" class="bulk-reminder-next" id="nextBulkReminder" disabled>Abrir siguiente en WhatsApp</button>
- </div>
- <div class="bulk-reminder-status" id="bulkReminderStatus" role="status" aria-live="polite">Al preparar, se actualizará la lista. Después abrirás cada chat y pulsarás Enviar manualmente.</div>
-</section>
+
 <section class="admin-winner-lookup" aria-labelledby="adminWinnerTitle">
  <h4 id="adminWinnerTitle">Consultar ganador</h4>
  <p class="muted">Ingresa las dos últimas cifras del resultado oficial para identificar al participante.</p>
@@ -386,65 +363,6 @@ async function markTicketPaid(number,button){
   button.disabled=false;
  }
 }
-
-let bulkReminderQueue=[];
-let bulkReminderIndex=0;
-function getActivePendingReminders(){
- return Array.from(adminParticipantsByNumber.values())
-  .filter(p=>p.status!=="paid"&&!p.expired)
-  .sort((a,b)=>Number(a.number)-Number(b.number));
-}
-function updateBulkReminderSummary(){
- const pending=getActivePendingReminders();
- const valid=pending.filter(p=>buildPaymentReminderUrl(p,p.number));
- const count=document.getElementById("bulkReminderCount");
- if(count)count.textContent=String(valid.length);
- return {pending,valid,invalid:pending.length-valid.length};
-}
-document.getElementById("startBulkReminders").addEventListener("click",async()=>{
- const start=document.getElementById("startBulkReminders");
- const next=document.getElementById("nextBulkReminder");
- const status=document.getElementById("bulkReminderStatus");
- start.disabled=true;status.textContent="Actualizando participantes y estados de pago…";
- try{
-  await loadAdminParticipants();
-  const {valid,invalid}=updateBulkReminderSummary();
-  bulkReminderQueue=valid.map(p=>({number:Number(p.number),participant:p}));
-  bulkReminderIndex=0;
-  document.getElementById("bulkReminderOpened").textContent="0";
-  next.disabled=bulkReminderQueue.length===0;
-  status.textContent=bulkReminderQueue.length
-   ? bulkReminderQueue.length+" recordatorios listos. "+(invalid?invalid+" reservas se omitieron por teléfono o importe inválido. ":"")+"Abre cada chat y pulsa Enviar; luego vuelve aquí para continuar."
-   : "No hay reservas activas pendientes con datos válidos para WhatsApp.";
- }catch(error){
-  next.disabled=true;status.textContent="No se pudo actualizar la lista. Inténtalo de nuevo.";
- }finally{start.disabled=false}
-});
-document.getElementById("nextBulkReminder").addEventListener("click",()=>{
- const status=document.getElementById("bulkReminderStatus");
- const next=document.getElementById("nextBulkReminder");
- while(bulkReminderIndex<bulkReminderQueue.length){
-  const item=bulkReminderQueue[bulkReminderIndex++];
-  const current=adminParticipantsByNumber.get(item.number);
-  if(!current||current.status==="paid"||current.expired)continue;
-  const url=buildPaymentReminderUrl(current,item.number);
-  if(!url)continue;
-  const opened=window.open(url,"_blank");
-  if(!opened){
-   bulkReminderIndex--;
-   status.textContent="WhatsApp no se pudo abrir. Permite ventanas emergentes e inténtalo otra vez.";
-   return;
-  }
-  opened.opener=null;
-  document.getElementById("bulkReminderOpened").textContent=String(bulkReminderIndex);
-  status.textContent="Chat del número "+String(item.number).padStart(2,"0")+" abierto. Envía el mensaje en WhatsApp y vuelve para abrir el siguiente.";
-  break;
- }
- if(bulkReminderIndex>=bulkReminderQueue.length){
-  next.disabled=true;
-  status.textContent="Terminaste de abrir los chats de esta ronda. Recuerda que abrir un chat no significa que el mensaje se haya enviado.";
- }
-});
 
 function normalizeWhatsAppPhone(value){
  const raw=String(value||"").trim();

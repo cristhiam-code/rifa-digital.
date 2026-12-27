@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-const allowedOrigins=new Set(["https://rifa-digital-drosalud.vercel.app","https://rifa-digital-kappa.vercel.app","https://rifa-digital-git-main-drosalud.vercel.app","https://rifa-digital-6c09fegt2-drosalud.vercel.app"]);
+const allowedOrigins=new Set(["https://rifa-digital-drosalud.vercel.app","https://rifa-digital-kappa.vercel.app","https://rifa-digital-git-main-drosalud.vercel.app","https://rifa-digital-6ydt509cy-drosalud.vercel.app"]);
 function headers(origin:string|null){const allowed=origin&&allowedOrigins.has(origin)?origin:"https://rifa-digital-drosalud.vercel.app";return {"Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json"}}
 function json(body:unknown,status:number,origin:string|null){return new Response(JSON.stringify(body),{status,headers:headers(origin)})}
 Deno.serve(async(req:Request)=>{

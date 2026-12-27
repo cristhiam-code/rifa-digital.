@@ -188,7 +188,8 @@ const grid=document.getElementById("tickets");
 const formatCOP=value=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(value);
 const dateLong=value=>new Intl.DateTimeFormat("es-CO",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"));
 const dateShort=value=>new Intl.DateTimeFormat("es-CO",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z")).replace(".","").toUpperCase();
-let reservationsEnabled=false;\nlet currentTicketPrice=20000;
+let reservationsEnabled=false;
+let currentTicketPrice=20000;
 let selectedNumbers=new Set();
 let adminParticipantsByNumber=new Map();
 function renderTickets(tickets){
@@ -473,7 +474,8 @@ async function loadPublicInfo(){
   if(!response.ok)throw new Error("No se pudo consultar la información pública.");
   const data=await response.json(), r=data.raffle;
   document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
-  reservationsEnabled=data.reservations_enabled===true;\n  currentTicketPrice=Number(r.ticket_price_cop)||20000;
+  reservationsEnabled=data.reservations_enabled===true;
+  currentTicketPrice=Number(r.ticket_price_cop)||20000;
   document.getElementById("name").disabled=!reservationsEnabled;
   document.getElementById("phone").disabled=!reservationsEnabled;
   document.getElementById("privacyConsent").disabled=!reservationsEnabled;

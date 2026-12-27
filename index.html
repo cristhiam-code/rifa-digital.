@@ -446,9 +446,18 @@ document.getElementById("nextBulkReminder").addEventListener("click",()=>{
  }
 });
 
+function normalizeWhatsAppPhone(value){
+ const raw=String(value||"").trim();
+ const hasInternationalPrefix=raw.startsWith("+")||raw.startsWith("00");
+ let digits=raw.replace(/\D/g,"");
+ if(raw.startsWith("00"))digits=digits.slice(2);
+ if(!/^\d{7,15}$/.test(digits))return null;
+ if(digits.length===10)return "57"+digits;
+ if(digits.length===12&&digits.startsWith("57"))return digits;
+ return hasInternationalPrefix?digits:null;
+}
 function buildPaymentReminderUrl(participant,number){
- const digits=String(participant?.phone||"").replace(/\D/g,"");
- const phone=digits.length===10?"57"+digits:digits.length===12&&digits.startsWith("57")?digits:null;
+ const phone=normalizeWhatsAppPhone(participant?.phone);
  const amount=Number(participant?.amount_cop||0);
  if(!phone||!Number.isSafeInteger(amount)||amount<1)return null;
  const name=String(participant?.full_name||"").trim();

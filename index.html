@@ -233,7 +233,10 @@ function showAdminTicketDetails(number,status){
  const heading=document.createElement("strong");heading.textContent="Número "+String(number).padStart(2,"0");target.append(heading);
  const state=document.createElement("p");state.className="muted";state.textContent=status==="paid"?"PAGADO · vendido":status==="reserved"?"RESERVADO · pendiente de pago":"DISPONIBLE · falta por vender";target.append(state);
  if(p){const name=document.createElement("p");name.textContent="Participante: "+(p.full_name||"Sin nombre");target.append(name);const phone=document.createElement("p");phone.textContent="Teléfono: "+(p.phone||"No registrado");target.append(phone);const detail=document.createElement("small");detail.className="muted";detail.textContent=p.status==="paid"?"Pago confirmado: "+(p.paid_at?new Date(p.paid_at).toLocaleString("es-CO"):"sin fecha registrada"):p.expired?"La reserva anterior venció.":"Reserva hasta: "+(p.expires_at?new Date(p.expires_at).toLocaleString("es-CO"):"sin fecha registrada");target.append(detail);
-  if(status==="reserved"&&!p.expired){const action=document.createElement("button");action.type="button";action.className="disabled-btn";action.style.marginTop="12px";action.style.background="#c99a45";action.style.color="#172033";action.style.cursor="pointer";action.textContent="Confirmar pago recibido";action.addEventListener("click",()=>markTicketPaid(number,action));target.append(action)}
+  if(status==="reserved"&&!p.expired){
+   const reminder=document.createElement("button");reminder.type="button";reminder.className="disabled-btn";reminder.style.marginTop="12px";reminder.style.background="#16845b";reminder.style.color="#fff";reminder.style.cursor="pointer";reminder.textContent="Recordar pago por WhatsApp";reminder.addEventListener("click",()=>openPaymentReminder(number));target.append(reminder);
+   const action=document.createElement("button");action.type="button";action.className="disabled-btn";action.style.marginTop="8px";action.style.background="#c99a45";action.style.color="#172033";action.style.cursor="pointer";action.textContent="Confirmar pago recibido";action.addEventListener("click",()=>markTicketPaid(number,action));target.append(action)
+  }
  }else{const info=document.createElement("p");info.className="muted";info.textContent="Este número no tiene un participante activo asociado.";target.append(info)}
 }
 function renderAdminParticipantTable(){
@@ -356,6 +359,24 @@ async function markTicketPaid(number,button){
   showAdminMessage("Error: "+error.message);
   button.disabled=false;
  }
+}
+function buildPaymentReminderUrl(participant,number){
+ const digits=String(participant?.phone||"").replace(/\D/g,"");
+ const phone=digits.length===10?"57"+digits:digits.length===12&&digits.startsWith("57")?digits:null;
+ const amount=Number(participant?.amount_cop||0);
+ if(!phone||!Number.isSafeInteger(amount)||amount<1)return null;
+ const name=String(participant?.full_name||"").trim();
+ const greeting=name?"¡Hola, "+name+"!":"¡Hola!";
+ const message=greeting+" ¿Cómo estás? Te recuerdo que tienes reservado el número "+String(number).padStart(2,"0")+" de la rifa. Puedes realizar el pago de "+formatCOP(amount)+" por Nequi al número 3112581564. Cuando realices el pago, envíame el comprobante por este medio para verificarlo y confirmar tu participación. ¡Muchas gracias!";
+ return "https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+}
+function openPaymentReminder(number){
+ const participant=adminParticipantsByNumber.get(Number(number));
+ const url=buildPaymentReminderUrl(participant,number);
+ if(!url){showAdminMessage("No se pudo preparar el recordatorio: verifica el teléfono y el importe de esta reserva.");return}
+ const opened=window.open(url,"_blank");
+ if(opened)opened.opener=null;
+ else showAdminMessage("El navegador bloqueó la ventana de WhatsApp. Permite las ventanas emergentes e inténtalo de nuevo.");
 }
 async function shareTicketBoard(raffle,tickets){
  const button=document.getElementById("shareBoardButton");

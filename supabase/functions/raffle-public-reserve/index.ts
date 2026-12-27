@@ -4,7 +4,7 @@ const allowedOrigins = new Set([
   "https://rifa-digital-drosalud.vercel.app",
   "https://rifa-digital-kappa.vercel.app",
   "https://rifa-digital-git-main-drosalud.vercel.app",
-  "https://rifa-digital-6ydt509cy-drosalud.vercel.app"
+  "https://rifa-digital-gmq3lqt6q-drosalud.vercel.app"
 ]);
 function headers(origin: string | null) {
   const allowed = origin && allowedOrigins.has(origin) ? origin : "https://rifa-digital-drosalud.vercel.app";

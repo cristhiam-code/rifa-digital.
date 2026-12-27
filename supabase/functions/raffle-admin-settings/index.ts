@@ -8,8 +8,16 @@ const allowedOrigins = new Set([
   "https://rifa-digital-ntakl8rwf-drosalud.vercel.app",
   "https://rifa-digital-d0ojo3mtp-drosalud.vercel.app",
 ]);
+function isAllowedOrigin(origin: string | null) {
+  if (!origin) return false;
+  if (allowedOrigins.has(origin)) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" && /^rifa-digital-[a-z0-9-]+-drosalud\.vercel\.app$/.test(url.hostname);
+  } catch { return false; }
+}
 function cors(origin: string | null) {
-  const allowed = origin && allowedOrigins.has(origin) ? origin : "https://rifa-digital-drosalud.vercel.app";
+  const allowed = isAllowedOrigin(origin) ? origin! : "https://rifa-digital-drosalud.vercel.app";
   return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json" };
 }
 function bogotaDateISO(date = new Date()) {
@@ -29,7 +37,7 @@ Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
-  if (!origin || !allowedOrigins.has(origin)) return json({ error: "origin_not_allowed" }, 403, origin);
+  if (!isAllowedOrigin(origin)) return json({ error: "origin_not_allowed" }, 403, origin);
   const authHeader = req.headers.get("Authorization") || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!token) return json({ error: "authentication_required" }, 401, origin);

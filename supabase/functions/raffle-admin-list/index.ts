@@ -1,12 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 const allowedOrigins=new Set(["https://rifa-digital-drosalud.vercel.app","https://rifa-digital-kappa.vercel.app","https://rifa-digital-git-main-drosalud.vercel.app","https://rifa-digital-gmq3lqt6q-drosalud.vercel.app"]);
-function headers(origin:string|null){const allowed=origin&&allowedOrigins.has(origin)?origin:"https://rifa-digital-drosalud.vercel.app";return {"Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"GET, OPTIONS","Vary":"Origin","Content-Type":"application/json"}}
+function headers(origin:string|null){const allowed=origin&&(allowedOrigins.has(origin)||/^https:\/\/rifa-digital-[a-z0-9-]+-drosalud\.vercel\.app$/.test(origin))?origin:"https://rifa-digital-drosalud.vercel.app";return {"Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"GET, OPTIONS","Vary":"Origin","Content-Type":"application/json"}}
 function json(body:unknown,status:number,origin:string|null){return new Response(JSON.stringify(body),{status,headers:headers(origin)})}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin");
  if(req.method==="OPTIONS")return new Response("ok",{headers:headers(origin)});
  if(req.method!=="GET")return json({error:"method_not_allowed"},405,origin);
- if(!origin||!allowedOrigins.has(origin))return json({error:"origin_not_allowed"},403,origin);
+ if(!origin||!(allowedOrigins.has(origin)||/^https:\/\/rifa-digital-[a-z0-9-]+-drosalud\.vercel\.app$/.test(origin)))return json({error:"origin_not_allowed"},403,origin);
  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
  if(!token)return json({error:"authentication_required"},401,origin);
  const supabaseUrl=Deno.env.get("SUPABASE_URL"),serviceRoleKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

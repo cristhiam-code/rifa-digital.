@@ -19,7 +19,7 @@ Deno.serve(
 
     const { data: settings, error: settingsError } = await ctx.supabaseAdmin
       .from("raffle_settings")
-      .select("organizer_name, organizer_phone, prize_amount_cop, ticket_price_cop, draw_date, draw_source, legal_status, sales_enabled")
+      .select("organizer_name, organizer_phone, prize_amount_cop, ticket_price_cop, draw_date, draw_source, legal_status, sales_enabled, appearance_settings")
       .eq("singleton", true)
       .single();
 
@@ -58,6 +58,7 @@ Deno.serve(
         draw_date: settings.draw_date,
         draw_source: settings.draw_source,
         reservation_deadline_at: reservationDeadlineAt,
+        appearance_settings: settings.appearance_settings,
       },
       tickets: publicTickets,
       reservations_enabled: reservationsEnabled,

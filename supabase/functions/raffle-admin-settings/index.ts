@@ -5,9 +5,19 @@ const allowedOrigins = new Set([
   "https://rifa-digital-kappa.vercel.app",
   "https://rifa-digital-git-main-drosalud.vercel.app",
   "https://rifa-digital-git-feat-admin-raffle-settings-drosalud.vercel.app",
+  "https://rifa-digital-ntakl8rwf-drosalud.vercel.app",
+  "https://rifa-digital-d0ojo3mtp-drosalud.vercel.app",
 ]);
+function isAllowedOrigin(origin: string | null) {
+  if (!origin) return false;
+  if (allowedOrigins.has(origin)) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" && /^rifa-digital-[a-z0-9-]+-drosalud\.vercel\.app$/.test(url.hostname);
+  } catch { return false; }
+}
 function cors(origin: string | null) {
-  const allowed = origin && allowedOrigins.has(origin) ? origin : "https://rifa-digital-drosalud.vercel.app";
+  const allowed = isAllowedOrigin(origin) ? origin! : "https://rifa-digital-drosalud.vercel.app";
   return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json" };
 }
 function bogotaDateISO(date = new Date()) {
@@ -27,7 +37,7 @@ Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
-  if (!origin || !allowedOrigins.has(origin)) return json({ error: "origin_not_allowed" }, 403, origin);
+  if (!isAllowedOrigin(origin)) return json({ error: "origin_not_allowed" }, 403, origin);
   const authHeader = req.headers.get("Authorization") || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!token) return json({ error: "authentication_required" }, 401, origin);
@@ -48,6 +58,7 @@ Deno.serve(async (req: Request) => {
   const drawSource = typeof body.draw_source === "string" ? body.draw_source.trim() : "";
   const organizerName = typeof body.organizer_name === "string" ? body.organizer_name.trim() : "";
   const organizerPhone = typeof body.organizer_phone === "string" ? body.organizer_phone.trim() : "";
+  const appearance = body.appearance_settings;
 
   if (!Number.isSafeInteger(ticketPrice) || Number(ticketPrice) < 1 || Number(ticketPrice) > 100000000) return json({ error: "invalid_ticket_price" }, 400, origin);
   if (!Number.isSafeInteger(prizeAmount) || Number(prizeAmount) < 1 || Number(prizeAmount) > 1000000000) return json({ error: "invalid_prize_amount" }, 400, origin);
@@ -59,15 +70,26 @@ Deno.serve(async (req: Request) => {
   if (organizerName.length < 2 || organizerName.length > 120) return json({ error: "invalid_organizer_name" }, 400, origin);
   if (organizerPhone.replace(/\D/g, "").length < 7 || organizerPhone.length > 20) return json({ error: "invalid_organizer_phone" }, 400, origin);
 
-  const { data, error } = await admin.from("raffle_settings").update({
+  if (appearance !== undefined) {
+    if (!appearance || typeof appearance !== "object" || !["all", "muted", "available_only"].includes(appearance.visibility)) return json({ error: "invalid_appearance_settings" }, 400, origin);
+    const validHex = (v: unknown) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+    for (const state of ["available", "reserved", "paid"]) {
+      const color = (appearance as Record<string, any>).colors?.[state];
+      if (!color || !validHex(color.background) || !validHex(color.text) || !validHex(color.border)) return json({ error: "invalid_appearance_colors" }, 400, origin);
+    }
+    if (typeof appearance.palette !== "string" || appearance.palette.length > 40) return json({ error: "invalid_appearance_palette" }, 400, origin);
+  }
+  const update = {
     ticket_price_cop: ticketPrice,
     prize_amount_cop: prizeAmount,
     draw_date: drawDate,
     draw_source: drawSource,
     organizer_name: organizerName,
     organizer_phone: organizerPhone,
+    ...(appearance !== undefined ? { appearance_settings: appearance } : {}),
     updated_at: new Date().toISOString(),
-  }).eq("singleton", true).select("ticket_price_cop,prize_amount_cop,draw_date,draw_source,organizer_name,organizer_phone").single();
+  };
+  const { data, error } = await admin.from("raffle_settings").update(update).eq("singleton", true).select("ticket_price_cop,prize_amount_cop,draw_date,draw_source,organizer_name,organizer_phone,appearance_settings").single();
   if (error || !data) {
     console.error("raffle settings update failed", error);
     return json({ error: "settings_update_failed" }, 500, origin);

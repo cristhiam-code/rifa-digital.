@@ -32,7 +32,7 @@
 @media(max-width:720px){.hero,.two-col{grid-template-columns:1fr}.ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.ticket{min-height:45px}.section-head{align-items:start;flex-direction:column}.legend{flex-wrap:wrap}.panel,.prize{padding:20px}}
 .ticket[title="Reservado temporalmente"]{background:#3d3526;border-color:#80602a;color:#ffe6b0}.ticket[title="Pagado"]{color:#c4f5df}.admin-ticket-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:12px}.admin-ticket{font-size:11px;cursor:pointer;min-height:48px;padding:5px}.admin-ticket.paid{background:#24513f;border-color:#39795e;color:#c4f5df;cursor:default}.admin-ticket.reserved{background:#3d3526;border-color:#80602a;color:#ffe6b0}.admin-list{display:grid;gap:8px;margin:12px 0}.admin-row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:#0c1726;border:1px solid var(--line);border-radius:10px;padding:10px}.admin-row small{display:block;color:var(--muted)}.admin-row .state{font-size:11px;font-weight:800;color:var(--gold)}.admin-payment{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}.admin-payment strong{color:var(--gold)}@media(max-width:720px){.admin-ticket-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .admin-finance-content{padding:0 14px 14px}.admin-finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-finance-card{padding:14px;border:1px solid var(--line);border-radius:12px;background:#121d2e;min-width:0}.admin-finance-card small,.admin-finance-counts small{display:block;color:var(--muted);font-size:12px}.admin-finance-card strong{display:block;margin-top:5px;font-size:clamp(19px,3vw,25px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.admin-finance-card:nth-child(3) strong{color:var(--green)}.admin-finance-progress{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0c1726}.admin-finance-progress-head{display:flex;justify-content:space-between;gap:10px}.admin-finance-track{height:10px;border-radius:99px;background:#26364d;overflow:hidden;margin-top:10px}.admin-finance-track>div{height:100%;width:0;background:linear-gradient(90deg,#3ca77b,#70e0ac);border-radius:99px;transition:width .2s}.admin-finance-progress p{margin:8px 0 0;font-size:12px}.admin-finance-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.admin-finance-counts>div{padding:12px 9px;background:#121d2e;border:1px solid var(--line);border-radius:10px}.admin-finance-counts strong{display:block;margin-top:4px;font-size:18px;font-variant-numeric:tabular-nums}.admin-finance-balance{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px;margin-top:12px;border-radius:12px;background:#172438;border:1px solid #49617e}.admin-finance-balance span{font-size:13px;color:#c4cfdd}.admin-finance-balance strong{font-size:18px;font-variant-numeric:tabular-nums}.admin-finance-note{font-size:12px;margin:12px 0 0}@media(max-width:480px){.admin-finance-counts{grid-template-columns:1fr}.admin-finance-balance{align-items:flex-start;flex-direction:column}}
-.admin-ticket.available{background:#173c32;border-color:#39795e;color:#c4f5df}.admin-ticket.reserved{background:#49391f;border-color:#a77c35;color:#ffe6b0}.admin-ticket.paid{background:#193b59;border-color:#3979a8;color:#c8e5ff}#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}
+/* Legacy admin ticket colors removed; shared palette applies. */#adminPanel[hidden],#adminLogin[hidden],#adminEditor[hidden]{display:none}
 
 .admin-participants{margin:12px 0 22px;border:1px solid var(--line);border-radius:14px;background:#0c1726;padding:14px}
 .admin-participants-head h4{margin:0 0 3px}.admin-participants-head p{margin:0 0 12px;font-size:12px}
@@ -75,6 +75,7 @@
 .share-board-button{border:0;border-radius:11px;padding:13px 18px;background:#c99a45;color:#172033;font:inherit;font-weight:850;cursor:pointer}
 .share-board-button:disabled{opacity:.6;cursor:wait}
 .share-board-help{font-size:12px;color:var(--muted);margin:8px 0 0}
+.appearance-content{display:grid;gap:13px}.appearance-content select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#111f31;color:var(--text);font:inherit}.appearance-swatches{display:flex;gap:7px}.appearance-swatches span{height:30px;flex:1;border-radius:8px;border:1px solid #ffffff30}.appearance-colors{display:grid;gap:8px}.appearance-colors label{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#111f31}.appearance-colors input{width:44px;height:34px;border:0;background:transparent}.appearance-preview{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220}.appearance-preview-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.appearance-preview-grid span{padding:10px 2px;border-radius:7px;text-align:center;font-weight:800}.appearance-preview-grid .available{background:var(--appearance-available,#16a34a);color:#fff}.appearance-preview-grid .reserved{background:var(--appearance-reserved,#f59e0b);color:#172033}.appearance-preview-grid .paid{background:var(--appearance-paid,#26364d);color:#fff}.appearance-preview small{color:var(--muted)}.ticket.muted-unavailable{opacity:.22;filter:saturate(.25)}.ticket.ticket-hidden{visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
@@ -171,6 +172,17 @@
 <div class="field"><label for="newOrganizerName">Nombre del organizador</label><input id="newOrganizerName" type="text" maxlength="120"></div>
 <div class="field"><label for="newOrganizerPhone">Teléfono de contacto</label><input id="newOrganizerPhone" type="tel" maxlength="20"></div>
 </div>
+<details class="admin-accordion admin-appearance">
+<summary><span class="config-summary-copy"><strong>Personalización visual</strong><small>Paletas, colores y visibilidad de los números</small></span></summary>
+<div class="config-content appearance-content">
+<p class="muted">Una sola configuración para el cartón público, la imagen descargable y el administrador.</p>
+<div class="field"><label for="appearancePalette">Paleta</label><select id="appearancePalette"><option value="emerald">Esmeralda comercial</option><option value="cobalt">Cobalto eléctrico</option><option value="lagoon">Laguna premium</option><option value="violet">Violeta sofisticado</option><option value="tropical">Energía tropical</option><option value="custom">Personalizada</option></select></div>
+<div class="appearance-swatches" id="appearanceSwatches"></div>
+<div class="appearance-colors"><label>Disponible <input type="color" id="colorAvailable" value="#16a34a"></label><label>Reservado <input type="color" id="colorReserved" value="#f59e0b"></label><label>Pagado <input type="color" id="colorPaid" value="#26364d"></label></div>
+<div class="field"><label for="appearanceVisibility">Visibilidad en público e imagen descargable</label><select id="appearanceVisibility"><option value="all">Mostrar todos los números</option><option value="muted">Atenuar los números ocupados</option><option value="available_only">Mostrar solo disponibles</option></select></div>
+<div class="appearance-preview"><strong>Vista previa</strong><div class="appearance-preview-grid"><span class="available">00</span><span class="reserved">01</span><span class="paid">02</span><span class="available">03</span><span class="available">04</span></div><small>El administrador siempre conserva los 100 números.</small></div>
+<p class="muted">Ocultar números nunca los libera ni modifica reservas o pagos.</p>
+</div></details>
 <button class="disabled-btn" id="saveRaffleSettings" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar configuración</button>
 <button class="disabled-btn" id="adminSignOut" type="button" style="margin-top:8px">Cerrar sesión administrativa</button>
 </div>
@@ -214,6 +226,16 @@ const grid=document.getElementById("tickets");
 const formatCOP=value=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(value);
 const dateLong=value=>new Intl.DateTimeFormat("es-CO",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"));
 const dateShort=value=>new Intl.DateTimeFormat("es-CO",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z")).replace(".","").toUpperCase();
+const APPEARANCE_PALETTES={emerald:{available:"#16a34a",reserved:"#f59e0b",paid:"#26364d"},cobalt:{available:"#2563eb",reserved:"#fb7185",paid:"#1e293b"},lagoon:{available:"#0d9488",reserved:"#eab308",paid:"#164e63"},violet:{available:"#7c3aed",reserved:"#fbbf24",paid:"#312e81"},tropical:{available:"#ea580c",reserved:"#84cc16",paid:"#1e3a8a"}};
+const DEFAULT_APPEARANCE={palette:"emerald",visibility:"muted",colors:{available:{background:"#16a34a",text:"#ffffff",border:"#bbf7d0"},reserved:{background:"#f59e0b",text:"#172033",border:"#b45309"},paid:{background:"#26364d",text:"#e2e8f0",border:"#64748b"}}};
+let appearanceSettings=JSON.parse(JSON.stringify(DEFAULT_APPEARANCE));
+function normalizeAppearance(v){const o=JSON.parse(JSON.stringify(DEFAULT_APPEARANCE));if(!v||typeof v!=="object")return o;o.palette=APPEARANCE_PALETTES[v.palette]?v.palette:"custom";o.visibility=["all","muted","available_only"].includes(v.visibility)?v.visibility:"all";for(const k of ["available","reserved","paid"])for(const c of ["background","text","border"])if(/^#[0-9a-f]{6}$/i.test(v.colors?.[k]?.[c]||""))o.colors[k][c]=v.colors[k][c];return o}
+function applyAppearanceSettings(){const root=document.documentElement;for(const k of ["available","reserved","paid"])root.style.setProperty("--appearance-"+k,appearanceSettings.colors[k].background);document.querySelectorAll(".ticket.available,.ticket.reserved,.ticket.paid").forEach(el=>{const k=["available","reserved","paid"].find(x=>el.classList.contains(x));el.style.background=appearanceSettings.colors[k].background;el.style.color=appearanceSettings.colors[k].text;el.style.borderColor=appearanceSettings.colors[k].border})}
+function updateAppearancePreview(){const sw=document.getElementById("appearanceSwatches");if(!sw)return;sw.innerHTML="";for(const k of ["available","reserved","paid"]){const x=document.createElement("span");x.style.background=appearanceSettings.colors[k].background;sw.append(x);const p=document.querySelector(".appearance-preview ."+k);p.style.background=appearanceSettings.colors[k].background;p.style.color=appearanceSettings.colors[k].text}}
+function syncAppearanceForm(){document.getElementById("appearancePalette").value=appearanceSettings.palette;document.getElementById("appearanceVisibility").value=appearanceSettings.visibility;document.getElementById("colorAvailable").value=appearanceSettings.colors.available.background;document.getElementById("colorReserved").value=appearanceSettings.colors.reserved.background;document.getElementById("colorPaid").value=appearanceSettings.colors.paid.background;updateAppearancePreview()}
+function readableText(hex){const rgb=hex.match(/[a-f0-9]{2}/gi).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));const l=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];const white=1.05/(l+.05),dark=(l+.05)/(.008+.05);return white>dark?"#FFFFFF":"#172033"}
+function readAppearanceForm(){const o=JSON.parse(JSON.stringify(appearanceSettings));o.palette=document.getElementById("appearancePalette").value;o.visibility=document.getElementById("appearanceVisibility").value;for(const [k,id] of [["available","colorAvailable"],["reserved","colorReserved"],["paid","colorPaid"]]){o.colors[k].background=document.getElementById(id).value;o.colors[k].text=readableText(o.colors[k].background);o.colors[k].border=o.colors[k].text==="#FFFFFF"?"#FFFFFF":"#64748B"}return normalizeAppearance(o)}
+
 let reservationsEnabled=false;
 let currentTicketPrice=20000;
 let currentRaffleSettings=null;
@@ -226,11 +248,13 @@ function renderTickets(tickets){
   const status=byNumber.get(n);
   const b=document.createElement("button");b.className="ticket "+status+(selectedNumbers.has(n)?" selected":"");b.type="button";b.disabled=!reservationsEnabled||status!=="available";b.textContent=String(n).padStart(2,"0");
   b.setAttribute("aria-label","Número "+String(n).padStart(2,"0")+" · "+status+(selectedNumbers.has(n)?" · seleccionado":""));
+  if(appearanceSettings.visibility==="available_only"&&status!=="available")b.classList.add("ticket-hidden");else if(appearanceSettings.visibility==="muted"&&status!=="available")b.classList.add("muted-unavailable");
   if(status==="reserved")b.title="Reservado · pendiente de pago";
   if(status==="paid")b.title="Pagado · vendido";
   if(status==="available"&&reservationsEnabled)b.addEventListener("click",()=>selectTicket(n));
   grid.appendChild(b);
  }
+ applyAppearanceSettings();
 }
 function selectTicket(number){
  if(selectedNumbers.has(number))selectedNumbers.delete(number);else selectedNumbers.add(number);
@@ -262,6 +286,7 @@ function renderAdminTickets(tickets){
   adminGrid.appendChild(button);
  }
  document.getElementById("adminTicketSummary").textContent=paidCount+" pagados · "+reservedCount+" reservados · "+availableCount+" disponibles";
+ applyAppearanceSettings();
 }
 function getOrderParticipants(participant){
  return [...adminParticipantsByNumber.values()].filter(p=>p.order_id&&p.order_id===participant?.order_id).sort((a,b)=>Number(a.number)-Number(b.number));
@@ -473,6 +498,7 @@ async function shareTicketBoard(raffle,tickets){
    byNumber.set(number,ticket.status);
   }
   if(byNumber.size!==100)throw new Error("Faltan números en el inventario. No se generó la imagen.");
+  const visual=normalizeAppearance(raffle.appearance_settings||appearanceSettings);
   const counts={available:0,reserved:0,paid:0};
   for(let n=0;n<100;n++){const state=byNumber.get(n);if(Object.hasOwn(counts,state))counts[state]++;}
   const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1580;
@@ -483,13 +509,14 @@ async function shareTicketBoard(raffle,tickets){
   ctx.fillStyle="#f4f7fb";ctx.font="800 62px Arial";ctx.fillText("Cartón de números",76,170);
   ctx.fillStyle="#f5c66b";ctx.font="800 48px Arial";ctx.fillText(formatCOP(raffle.prize_amount_cop),76,245);
   ctx.fillStyle="#c4cfdd";ctx.font="26px Arial";ctx.fillText("Sorteo: "+dateLong(raffle.draw_date)+" · "+raffle.draw_source,76,300);
-  const legend=[["#16a34a","#ffffff","● Disponible: "+counts.available],["#f59e0b","#172033","◷ Reservado: "+counts.reserved],["#26364d","#e2e8f0","✓ Pagado: "+counts.paid]];
+  const legend=[["available","● Disponible: "+counts.available],["reserved","◷ Reservado: "+counts.reserved],["paid","✓ Pagado: "+counts.paid]].filter(([k])=>visual.visibility!=="available_only"||k==="available").map(([k,label])=>[visual.colors[k].background,visual.colors[k].text,label]);
   let lx=76;
   for(const [bg,fg,label] of legend){ctx.fillStyle=bg;ctx.fillRect(lx,340,310,58);ctx.fillStyle=fg;ctx.font="bold 21px Arial";ctx.fillText(label,lx+16,377);lx+=340;}
   const startX=76,startY=445,cellW=104,cellH=83,gap=7;
   for(let n=0;n<100;n++){
    const state=byNumber.get(n);
-   const colors=state==="paid"?["#26364d","#e2e8f0","#64748b"]:state==="reserved"?["#f59e0b","#172033","#b45309"]:["#16a34a","#ffffff","#bbf7d0"];
+   if(visual.visibility==="available_only"&&state!=="available")continue;
+   const colors=[visual.colors[state].background,visual.colors[state].text,visual.colors[state].border];
    const col=n%10,row=Math.floor(n/10),x=startX+col*(cellW+gap),y=startY+row*(cellH+gap);
    ctx.fillStyle=colors[0];ctx.fillRect(x,y,cellW,cellH);
    ctx.strokeStyle=colors[2];ctx.lineWidth=state==="available"?4:2;ctx.strokeRect(x,y,cellW,cellH);
@@ -533,6 +560,7 @@ async function loadPublicInfo(){
   if(!response.ok)throw new Error("No se pudo consultar la información pública.");
   const data=await response.json(), r=data.raffle;
   currentRaffleSettings=r;
+  appearanceSettings=normalizeAppearance(r.appearance_settings);syncAppearanceForm();
   document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
   reservationsEnabled=data.reservations_enabled===true;
   currentTicketPrice=Number(r.ticket_price_cop)||20000;
@@ -614,6 +642,9 @@ document.getElementById("showPasswordSetup").addEventListener("click",()=>{
  const panel=document.getElementById("passwordSetupPanel");panel.hidden=!panel.hidden;
  if(!panel.hidden)document.getElementById("adminSetupToken").focus();
 });
+document.getElementById("appearancePalette").addEventListener("change",e=>{const p=APPEARANCE_PALETTES[e.target.value];if(!p)return;for(const k of ["available","reserved","paid"]){appearanceSettings.colors[k].background=p[k];appearanceSettings.colors[k].text=readableText(p[k]);appearanceSettings.colors[k].border=appearanceSettings.colors[k].text;}appearanceSettings.palette=e.target.value;syncAppearanceForm()});
+for(const [k,id] of [["available","colorAvailable"],["reserved","colorReserved"],["paid","colorPaid"]])document.getElementById(id).addEventListener("input",e=>{appearanceSettings.colors[k].background=e.target.value;appearanceSettings.colors[k].text=readableText(e.target.value);appearanceSettings.colors[k].border=appearanceSettings.colors[k].text;appearanceSettings.palette="custom";document.getElementById("appearancePalette").value="custom";updateAppearancePreview()});
+document.getElementById("appearanceVisibility").addEventListener("change",e=>{appearanceSettings.visibility=e.target.value});
 document.getElementById("saveRaffleSettings").addEventListener("click",async()=>{
  const button=document.getElementById("saveRaffleSettings");
  const payload={
@@ -622,7 +653,8 @@ document.getElementById("saveRaffleSettings").addEventListener("click",async()=>
   draw_date:document.getElementById("newDrawDate").value,
   draw_source:document.getElementById("newDrawSource").value.trim(),
   organizer_name:document.getElementById("newOrganizerName").value.trim(),
-  organizer_phone:document.getElementById("newOrganizerPhone").value.trim()
+  organizer_phone:document.getElementById("newOrganizerPhone").value.trim(),
+  appearance_settings:readAppearanceForm()
  };
  if(!Number.isSafeInteger(payload.ticket_price_cop)||payload.ticket_price_cop<1||payload.ticket_price_cop>100000000){showAdminMessage("El precio por número no es válido.");return}
  if(!Number.isSafeInteger(payload.prize_amount_cop)||payload.prize_amount_cop<1||payload.prize_amount_cop>1000000000){showAdminMessage("El valor del premio no es válido.");return}

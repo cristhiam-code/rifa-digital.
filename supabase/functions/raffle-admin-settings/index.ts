@@ -6,6 +6,7 @@ const allowedOrigins = new Set([
   "https://rifa-digital-git-main-drosalud.vercel.app",
   "https://rifa-digital-git-feat-admin-raffle-settings-drosalud.vercel.app",
   "https://rifa-digital-ntakl8rwf-drosalud.vercel.app",
+  "https://rifa-digital-d0ojo3mtp-drosalud.vercel.app",
 ]);
 function cors(origin: string | null) {
   const allowed = origin && allowedOrigins.has(origin) ? origin : "https://rifa-digital-drosalud.vercel.app";

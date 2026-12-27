@@ -7,7 +7,7 @@ const allowedOrigins = new Set([
   "https://rifa-digital-gmq3lqt6q-drosalud.vercel.app"
 ]);
 function headers(origin: string | null) {
-  const allowed = origin && allowedOrigins.has(origin) ? origin : "https://rifa-digital-drosalud.vercel.app";
+  const allowed = origin && (allowedOrigins.has(origin) || /^https:\/\/rifa-digital-[a-z0-9-]+-drosalud\.vercel\.app$/.test(origin)) ? origin : "https://rifa-digital-drosalud.vercel.app";
   return {"Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin","Content-Type":"application/json"};
 }
 function json(body: unknown,status:number,origin:string|null,extraHeaders:Record<string,string>={}) {
@@ -26,7 +26,7 @@ Deno.serve(async(req:Request)=>{
   const origin=req.headers.get("origin");
   if(req.method==="OPTIONS")return new Response("ok",{headers:headers(origin)});
   if(req.method!=="POST")return json({error:"method_not_allowed"},405,origin);
-  if(!origin||!allowedOrigins.has(origin))return json({error:"origin_not_allowed"},403,origin);
+  if(!origin||!(allowedOrigins.has(origin)||/^https:\/\/rifa-digital-[a-z0-9-]+-drosalud\.vercel\.app$/.test(origin)))return json({error:"origin_not_allowed"},403,origin);
   let body:{numbers?:unknown;number?:unknown;full_name?:unknown;phone?:unknown;privacy_consent?:unknown};
   try{body=await req.json()}catch{return json({error:"invalid_json"},400,origin)}
   const rawNumbers=Array.isArray(body.numbers)?body.numbers:[body.number];

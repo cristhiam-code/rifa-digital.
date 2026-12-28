@@ -529,13 +529,15 @@ function renderAdminParticipantTable(){
   top.append(identity,badge);
   const detail=document.createElement("p");detail.className="admin-participant-meta";detail.textContent=(o.phone||"Sin teléfono")+" · Total "+formatCOP(o.total);
   card.append(top,detail);
-  if(!paid){
+  if(!paid&&o.order_id){
    const actions=document.createElement("div");actions.className="admin-participant-actions";
    const primary=document.createElement("button");primary.type="button";primary.className="admin-action-confirm";primary.textContent="Confirmar pago";primary.addEventListener("click",()=>markOrderPaid(o.order_id,primary));
    const whatsapp=document.createElement("button");whatsapp.type="button";whatsapp.className="admin-action-whatsapp";whatsapp.textContent="WhatsApp";whatsapp.addEventListener("click",()=>openPaymentReminder(o.order_id));
    const release=document.createElement("button");release.type="button";release.className="admin-action-release";release.textContent="Liberar reserva";release.addEventListener("click",()=>releaseOrder(o.order_id,release));
    if(expired){whatsapp.disabled=true;whatsapp.title="La reserva venció";}
    actions.append(primary,whatsapp,release);card.append(actions);
+  }else if(!paid){
+   const legacyNote=document.createElement("p");legacyNote.className="admin-participant-meta";legacyNote.textContent="Registro anterior: consulta el número en Control de números y pagos.";card.append(legacyNote);
   }else{
    const paidNote=document.createElement("p");paidNote.className="admin-participant-paid-note";paidNote.textContent="Pago confirmado";card.append(paidNote);
   }

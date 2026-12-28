@@ -141,6 +141,32 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 .raffle-card-reference b{color:var(--text)}
 @media(max-width:720px){.hero{margin:12px 0}.raffle-card{padding:17px}.raffle-card-top{grid-template-columns:1fr;gap:14px}.raffle-card-heading h1{font-size:29px;margin:7px 0}.raffle-card-heading p{font-size:14px}.raffle-card-prize{padding:15px}.raffle-card-prize .amount{font-size:38px}.raffle-card-facts{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.raffle-card-facts .fact:last-child{grid-column:1/-1}.raffle-card-reference{margin-top:10px}}
 
+
+/* Finanzas compactas: contenido desplegable y cifras priorizadas */
+.admin-finance>summary{align-items:center;min-height:58px}
+.admin-finance>summary .config-summary-copy{flex:1}
+.admin-finance>summary .config-summary-copy strong{font-size:16px}
+.admin-finance>summary .config-summary-copy small{font-size:12px}
+.admin-finance>summary:after{content:none}
+.admin-finance-chevron{width:11px;height:11px;margin-right:5px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg) translateY(-3px);transition:transform .18s ease;flex:none}
+.admin-finance[open] .admin-finance-chevron{transform:rotate(225deg) translate(-2px,-1px)}
+.admin-finance-content{padding:0 14px 14px}
+.admin-finance-received{padding:16px 14px;border:1px solid var(--line);border-radius:12px;background:#121d2e}
+.admin-finance-received small{display:block;color:var(--muted);font-size:12px}
+.admin-finance-received strong{display:block;margin-top:3px;color:var(--green);font-size:clamp(25px,6vw,32px);font-variant-numeric:tabular-nums}
+.admin-finance-progress{margin-top:10px;padding:0;border:0;background:transparent}
+.admin-finance-progress p{margin:8px 2px 0;font-size:12px}
+.admin-finance-values{display:grid;gap:0;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#121d2e}
+.admin-finance-values>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px}
+.admin-finance-values>div+div{border-top:1px solid var(--line)}
+.admin-finance-values span{font-size:13px;color:#c4cfdd}
+.admin-finance-values strong{font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.admin-finance-values>div:last-child strong{color:var(--gold)}
+.admin-finance-counts{margin-top:10px}
+.admin-finance-counts>div{padding:10px 8px;text-align:center}
+.admin-finance-counts strong{font-size:19px}
+@media(max-width:480px){.admin-finance-counts{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-finance-counts>div{padding:10px 4px}.admin-finance-counts small{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -184,26 +210,23 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 <div id="adminEditor" hidden>
 <nav class="admin-nav" id="adminNav" aria-label="Secciones del panel"><button type="button" data-go=".admin-finance">Finanzas</button><button type="button" data-go=".admin-participants">Participantes</button><button type="button" data-go="#adminTicketSummary">Números</button><button type="button" data-go=".admin-config">Ajustes</button></nav>
 <details class="admin-accordion admin-finance">
- <summary><span class="config-summary-copy"><strong>Control financiero</strong><small>Meta de ventas, recaudo confirmado y premio</small></span></summary>
+ <summary><span class="config-summary-copy"><strong>Finanzas</strong><small>Solo pagos confirmados</small></span><span class="admin-finance-chevron" aria-hidden="true"></span></summary>
  <div class="admin-finance-content">
-  <div class="admin-finance-grid">
-   <article class="admin-finance-card"><small>Meta de ventas</small><strong id="financeSalesTarget">$0</strong></article>
-   <article class="admin-finance-card"><small>Premio comprometido</small><strong id="financePrizeAmount">$0</strong></article>
-   <article class="admin-finance-card"><small>Dinero recibido</small><strong id="financeCollected">$0</strong></article>
-   <article class="admin-finance-card"><small>Pendiente de cobro</small><strong id="financePending">$0</strong></article>
-  </div>
+  <div class="admin-finance-received"><small>Dinero recibido</small><strong id="financeCollected">$0</strong></div>
   <div class="admin-finance-progress">
-   <div class="admin-finance-progress-head"><strong>Progreso del recaudo</strong><span id="financeProgressLabel">0%</span></div>
    <div class="admin-finance-track"><div id="financeProgressBar"></div></div>
-   <p id="financeProgressDetail" class="muted">Recaudo confirmado frente a la meta total.</p>
+   <p id="financeProgressDetail" class="muted">0% de la meta de $0</p>
+  </div>
+  <div class="admin-finance-values">
+   <div><span>Por cobrar</span><strong id="financePending">$0</strong></div>
+   <div><span>Premio</span><strong id="financePrizeAmount">$0</strong></div>
+   <div><span>Falta para cubrir el premio</span><strong id="financeAfterPrize">$0</strong></div>
   </div>
   <div class="admin-finance-counts">
-   <div><small>Números pagados</small><strong id="financePaidCount">0 / 100</strong></div>
-   <div><small>Reservados vigentes</small><strong id="financeReservedCount">0</strong></div>
+   <div><small>Pagados</small><strong id="financePaidCount">0</strong></div>
+   <div><small>Reservados</small><strong id="financeReservedCount">0</strong></div>
    <div><small>Disponibles</small><strong id="financeAvailableCount">100</strong></div>
   </div>
-  <div class="admin-finance-balance"><span>Recaudo después de separar el premio</span><strong id="financeAfterPrize">$0</strong></div>
-  <p class="muted admin-finance-note">Solo se contabilizan pagos confirmados. Las reservas pendientes no son dinero recibido; las reservas vencidas no se incluyen como pendientes.</p>
   <button type="button" id="refreshFinancialControl" class="disabled-btn" style="margin-top:12px;background:#263b56;color:#e7f0fb;cursor:pointer">Actualizar cifras</button>
  </div>
 </details>
@@ -502,15 +525,13 @@ function renderAdminFinancialControl(){
  set("financePrizeAmount",formatCOP(prize));
  set("financeCollected",formatCOP(collected));
  set("financePending",formatCOP(pendingAmount));
- set("financeProgressLabel",progress.toLocaleString("es-CO",{maximumFractionDigits:1})+"%");
- set("financeProgressDetail",formatCOP(collected)+" recaudados de "+formatCOP(target)+" de meta.");
+ set("financeProgressDetail",progress.toLocaleString("es-CO",{maximumFractionDigits:1})+"% de la meta de "+formatCOP(target));
  const bar=document.getElementById("financeProgressBar");if(bar)bar.style.width=progress+"%";
- set("financePaidCount",paidCount+" / 100");
+ set("financePaidCount",String(paidCount));
  set("financeReservedCount",String(reservedCount));
  set("financeAvailableCount",String(availableCount));
- set("financeAfterPrize",formatCOP(Math.abs(afterPrize)));
- const afterLabel=document.getElementById("financeAfterPrize")?.previousElementSibling;if(afterLabel)afterLabel.textContent=afterPrize<0?"Falta para cubrir el premio":"Sobra después de separar el premio";
- const balance=document.getElementById("financeAfterPrize");if(balance)balance.style.color=afterPrize>=0?"var(--green)":"var(--gold)";
+ set("financeAfterPrize",formatCOP(Math.max(0,prize-collected)));
+ const balance=document.getElementById("financeAfterPrize");if(balance)balance.style.color=afterPrize<=0?"var(--green)":"var(--gold)";
 }
 
 async function loadAdminParticipants(){

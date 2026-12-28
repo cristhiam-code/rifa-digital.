@@ -110,6 +110,8 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 #adminTicketGrid[data-filter="free"] .admin-ticket:is(.reserved,.paid),#adminTicketGrid[data-filter="pending"] .admin-ticket:not(.reserved){display:none}
 .consent input{width:22px;height:22px;flex:none}
 #reserveButton{width:100%;min-height:48px}
+#reserveButton:not(:disabled){background:#c99a45;color:#172033;border:0;cursor:pointer}
+#reservationSection[hidden]{display:none}
 .buy-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;min-height:52px;max-width:520px;margin:0 auto;border:0;border-radius:14px;background:var(--gold);color:#172033;font:inherit;font-weight:800;box-shadow:0 8px 30px #0008;cursor:pointer}
 .buy-bar[hidden]{display:none}
 /* Parche 5: menú y ajustes del panel */
@@ -167,9 +169,9 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 </div>
 <p class="share-board-help">Genera una imagen con la disponibilidad consultada en este momento. Los estados pueden cambiar; confirma antes de separar un número.</p>
 </section>
-<section class="two-col">
-<div class="info"><h3>Datos del participante</h3><p id="reservationHelp">Selecciona uno o varios números disponibles. Registra tus datos una sola vez y paga el total de la compra.</p><form id="reservationForm"><div class="form-grid"><div class="field full"><label for="name">Nombre completo</label><input id="name" name="full_name" placeholder="Tu nombre completo" autocomplete="name" minlength="2" maxlength="120" required disabled></div><div class="field full"><label for="phone">Teléfono</label><input id="phone" name="phone" type="tel" placeholder="Tu número de contacto" autocomplete="tel" minlength="7" maxlength="20" required disabled></div><div class="field full"><label for="selected">Números seleccionados</label><input id="selected" placeholder="Selecciona un número arriba" readonly required></div></div><label class="consent"><input id="privacyConsent" type="checkbox" required disabled> Acepto el tratamiento de mis datos personales para gestionar mi participación en esta rifa.</label><button class="disabled-btn" id="reserveButton" type="submit" disabled>Inscripciones cerradas temporalmente</button></form><p id="reservationMessage" role="status" aria-live="polite" class="muted"></p></div>
-<div class="info"><h3>Organizador</h3><p><strong id="organizerName" style="color:var(--text)">Cristhiam Adrian Botero</strong></p><p>Contacto: <span id="organizerPhone">3112581564</span></p><p>Correo: <span id="organizerEmail">cristhiam.code@gmail.com</span></p><p>Los requisitos legales y permisos aplicables deben verificarse antes de abrir inscripciones o recibir pagos.</p></div>
+<section class="two-col" id="reservationSection" hidden>
+<div class="info"><h3>Tus datos</h3><p id="selectionSummary" class="muted"></p><p id="reservationHelp" class="sr-only">Completa tus datos para reservar los números seleccionados.</p><form id="reservationForm"><div class="form-grid"><div class="field full"><label for="name">Nombre</label><input id="name" name="full_name" placeholder="Tu nombre" autocomplete="name" minlength="2" maxlength="120" required disabled></div><div class="field full"><label for="phone">Celular</label><input id="phone" name="phone" type="tel" placeholder="Tu celular" autocomplete="tel" minlength="7" maxlength="20" required disabled></div><input id="selected" type="hidden" name="selected_numbers"></div><label class="consent"><input id="privacyConsent" type="checkbox" required disabled> Acepto el tratamiento de mis datos.</label><button class="disabled-btn" id="reserveButton" type="submit" disabled>Inscripciones cerradas temporalmente</button></form><p id="reservationMessage" role="status" aria-live="polite" class="muted"></p></div>
+<div class="info"><h3>Organizador</h3><p><strong id="organizerName" style="color:var(--text)">Cristhiam Adrian Botero</strong></p><p>Contacto: <span id="organizerPhone">3112581564</span></p></div>
 </section>
 </main>
 <section class="info" id="adminPanel" hidden style="margin:0 0 28px">
@@ -340,9 +342,13 @@ function renderTickets(tickets){
 function selectTicket(number){
  if(selectedNumbers.has(number))selectedNumbers.delete(number);else if(selectedNumbers.size>=10){document.getElementById("reservationMessage").textContent="Puedes elegir máximo 10 números por compra.";return}else selectedNumbers.add(number);
  const numbers=[...selectedNumbers].sort((a,b)=>a-b);
- document.getElementById("selected").value=numbers.map(n=>String(n).padStart(2,"0")).join(", ");
+ const numberLabel=numbers.map(n=>String(n).padStart(2,"0")).join(", ");
+ document.getElementById("selected").value=numberLabel;
+ document.getElementById("reservationSection").hidden=!numbers.length;
+ document.getElementById("selectionSummary").textContent=numbers.length?"Números "+numberLabel+" · Total "+formatCOP(numbers.length*currentTicketPrice):"";
+ document.getElementById("reserveButton").textContent=reservationsEnabled?"Reservar · "+formatCOP(numbers.length*currentTicketPrice):"Inscripciones cerradas temporalmente";
  document.getElementById("reservationMessage").textContent=numbers.length
-  ?"Números seleccionados: "+numbers.map(n=>String(n).padStart(2,"0")).join(", ")+". Total: "+formatCOP(numbers.length*currentTicketPrice)+"."
+  ?"Números seleccionados: "+numberLabel+". Total: "+formatCOP(numbers.length*currentTicketPrice)+"."
   :"No has seleccionado números.";
  const current=[...grid.querySelectorAll(".ticket")];
  current.forEach((button,n)=>{button.classList.toggle("selected",selectedNumbers.has(n));button.setAttribute("aria-pressed",selectedNumbers.has(n)?"true":"false")});
@@ -676,7 +682,8 @@ async function loadPublicInfo(){
   document.getElementById("phone").disabled=!reservationsEnabled;
   document.getElementById("privacyConsent").disabled=!reservationsEnabled;
   document.getElementById("reserveButton").disabled=!reservationsEnabled;
-  document.getElementById("reserveButton").textContent=reservationsEnabled?"Solicitar reserva":"Inscripciones cerradas temporalmente";
+  document.getElementById("reserveButton").textContent=reservationsEnabled?"Reservar · "+formatCOP(currentTicketPrice*selectedNumbers.size):"Inscripciones cerradas temporalmente";
+  document.getElementById("reservationSection").hidden=!selectedNumbers.size;
   const deadlinePassed=Date.now()>=new Date(r.draw_date+"T22:00:00-05:00").getTime();
   document.getElementById("reservationHelp").textContent=reservationsEnabled?"Selecciona un número disponible y registra tus datos. La reserva se mantiene hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"El plazo de ventas y pagos de esta rifa ya terminó.":"Las inscripciones están cerradas mientras se verifican los requisitos legales y se autoriza la apertura de ventas.";
   if(IS_PRODUCTION)document.getElementById("globalNotice").hidden=false;
@@ -722,7 +729,7 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
   const expiry=new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date(result.reservation_expires_at));
   const label=(result.numbers||numbers).map(n=>String(n).padStart(2,"0")).join(", ");
   message.textContent=IS_PRODUCTION?"¡Reserva creada! Números: "+label+". Total: "+formatCOP(result.total_amount_cop)+". Paga antes del "+expiry+" por Nequi. Tu compra se confirmará cuando el administrador verifique el ingreso.":"Compra de prueba creada. Números: "+label+". Total simulado: "+formatCOP(result.total_amount_cop)+". No realices ninguna transferencia.";
-  selectedNumbers.clear();updateBuyBar();document.getElementById("selected").value="";document.getElementById("reservationForm").reset();await loadPublicInfo();
+  selectedNumbers.clear();updateBuyBar();document.getElementById("selected").value="";document.getElementById("reservationSection").hidden=true;document.getElementById("reservationForm").reset();await loadPublicInfo();
  }catch(error){message.textContent=error.message}
  finally{button.disabled=!reservationsEnabled}
 });

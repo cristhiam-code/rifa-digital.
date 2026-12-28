@@ -81,6 +81,19 @@
 summary .config-summary-copy{display:grid;gap:2px;min-width:0}
 summary .config-summary-copy small{color:var(--muted);font-size:12px;font-weight:500}
 input,select,textarea,.admin-participant-tools input,.admin-participant-tools select{font-size:max(16px,1em)}
+/* Parche 2: participantes en tarjetas */
+.admin-participants-more{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#1b2a44;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.admin-participants-more[hidden]{display:none}
+@media(max-width:720px){
+.admin-table-scroll{max-height:none;overflow:visible;border:0}
+.admin-participant-table,.admin-participant-table tbody{display:block;width:100%}
+.admin-participant-table thead{display:none}
+.admin-participant-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin-bottom:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#111f31}
+.admin-participant-table td{display:block;grid-column:1/-1;padding:0;border:0;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.admin-participant-table td:nth-child(1){grid-column:1;grid-row:1;font-size:16px}
+.admin-participant-table td:nth-child(4){grid-column:2;grid-row:1}
+.admin-participant-table td:nth-child(5){color:var(--muted);font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -154,7 +167,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 <div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
 <div class="admin-participant-tools">
 <input id="adminParticipantSearch" type="search" placeholder="Buscar nombre, teléfono o número…" aria-label="Buscar participantes">
-<select id="adminParticipantStatus" aria-label="Filtrar por estado"><option value="all">Todos los estados</option><option value="paid">Pagados</option><option value="pending">Pendientes</option><option value="expired">Vencidos</option></select>
+<select id="adminParticipantStatus" aria-label="Filtrar por estado"><option value="all">Todos</option><option value="paid">Pagados</option><option value="pending">Pendientes</option><option value="expired">Vencidos</option></select>
 <select id="adminParticipantSort" aria-label="Ordenar participantes"><option value="recent">Más recientes</option><option value="number">Número</option><option value="name">Nombre</option><option value="status">Estado</option></select>
 </div>
 <div class="admin-table-scroll">
@@ -163,6 +176,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 <tbody id="adminParticipants"><tr><td colspan="5" class="muted">Cargando participantes…</td></tr></tbody>
 </table>
 </div>
+<button type="button" class="admin-participants-more" id="adminParticipantsMore" hidden></button>
 <p class="muted admin-table-hint">Selecciona una fila para consultar el detalle del número.</p>
 </section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
 <details class="admin-accordion admin-config">
@@ -318,6 +332,7 @@ function showAdminTicketDetails(number,status){
  }else{const info=document.createElement("p");info.className="muted";info.textContent="Este número no tiene un participante activo asociado.";target.append(info)}
 }
 
+let participantLimit=20;
 function renderAdminParticipantTable(){
  const target=document.getElementById("adminParticipants");if(!target)return;
  const search=(document.getElementById("adminParticipantSearch")?.value||"").trim().toLocaleLowerCase("es");
@@ -337,8 +352,10 @@ function renderAdminParticipantTable(){
  rows.forEach(o=>o.numbers.sort((a,b)=>a-b));
  rows.sort((a,b)=>sort==="number"?a.numbers[0]-b.numbers[0]:sort==="name"?String(a.full_name||"").localeCompare(String(b.full_name||""),"es"):sort==="status"?Number(a.items.every(p=>p.status==="paid"))-Number(b.items.every(p=>p.status==="paid")):String(b.reserved_at||"").localeCompare(String(a.reserved_at||"")));
  target.innerHTML="";
+ const more=document.getElementById("adminParticipantsMore"),left=rows.length-participantLimit;
+ if(more){more.hidden=left<=0;more.textContent="Ver "+Math.min(20,left)+" más"}
  if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="muted";td.textContent="No hay compras que coincidan con la búsqueda.";tr.append(td);target.append(tr);return}
- for(const o of rows){
+ for(const o of rows.slice(0,participantLimit)){
   const tr=document.createElement("tr");tr.className="admin-participant-row";tr.tabIndex=0;tr.setAttribute("role","button");
   const nums=document.createElement("td");nums.className="admin-table-number";nums.textContent=o.numbers.map(n=>String(n).padStart(2,"0")).join(", ");
   const name=document.createElement("td");name.textContent=o.full_name||"Sin nombre";
@@ -346,7 +363,7 @@ function renderAdminParticipantTable(){
   const state=document.createElement("td");const badge=document.createElement("span");const paid=o.items.every(p=>p.status==="paid"),expired=o.items.some(p=>p.expired);badge.className="admin-status "+(paid?"is-paid":expired?"is-expired":"is-pending");badge.textContent=paid?"PAGADO":expired?"VENCIDO":"PENDIENTE";state.append(badge);
   const date=document.createElement("td");date.textContent="Total: "+formatCOP(o.total)+" · "+(paid?"Pago confirmado":o.expires_at?"Vence: "+new Date(o.expires_at).toLocaleString("es-CO"):"Sin fecha");
   tr.append(nums,name,phone,state,date);
-  const open=()=>showAdminTicketDetails(o.numbers[0],o.status==="paid"?"paid":"reserved");
+  const open=()=>{showAdminTicketDetails(o.numbers[0],o.status==="paid"?"paid":"reserved");document.getElementById("adminTicketDetail")?.scrollIntoView({behavior:"smooth",block:"center"})};
   tr.addEventListener("click",open);tr.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open()}});
   target.append(tr);
  }
@@ -430,7 +447,7 @@ async function loadAdminParticipants(){
   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo consultar.");
   adminParticipantsByNumber=new Map();
   for(const p of (data.participants||[])){adminParticipantsByNumber.set(Number(p.number),p)}
-  document.getElementById("adminParticipantCount").textContent=(data.participants?.length||0)+" registros";
+  document.getElementById("adminParticipantCount").textContent=(data.participants?.length||0)+" números · "+new Set((data.participants||[]).map(p=>p.order_id||p.number)).size+" compras";
   renderAdminParticipantTable();
   renderAdminFinancialControl();
  }catch(error){target.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No fue posible cargar los participantes: "+error.message;tr.append(td);target.append(tr)}
@@ -630,6 +647,8 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
 document.getElementById("adminToggle").addEventListener("click",()=>{adminPanel.hidden=!adminPanel.hidden;if(!adminPanel.hidden)adminPanel.scrollIntoView({behavior:"smooth",block:"center"})});if(location.hash==="#admin"){adminPanel.hidden=false;}
 function showAdminMessage(text){adminMessage.textContent=text}
 
+document.getElementById("adminParticipantsMore")?.addEventListener("click",()=>{participantLimit+=20;renderAdminParticipantTable()});
+["adminParticipantSearch","adminParticipantStatus","adminParticipantSort"].forEach(id=>document.getElementById(id)?.addEventListener(id==="adminParticipantSearch"?"input":"change",()=>{participantLimit=20}));
 ["adminParticipantSearch","adminParticipantStatus","adminParticipantSort"].forEach(id=>document.getElementById(id)?.addEventListener(id==="adminParticipantSearch"?"input":"change",renderAdminParticipantTable));
 
 document.getElementById("refreshFinancialControl")?.addEventListener("click",async()=>{await loadPublicInfo();await loadAdminParticipants();showAdminMessage("Control financiero actualizado.");});

@@ -217,6 +217,7 @@ document.getElementById("adminPaymentInfo").innerHTML = IS_PRODUCTION
 const PUBLIC_INFO_URL=SUPABASE_URL+"/functions/v1/raffle-public-info";
 const PUBLIC_RESERVE_URL=SUPABASE_URL+"/functions/v1/raffle-public-reserve";
 const ADMIN_UPDATE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-settings";
+const ADMIN_RELEASE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-release";
 const ADMIN_MARK_PAID_URL=SUPABASE_URL+"/functions/v1/raffle-admin-mark-paid";
 const ADMIN_LIST_URL=SUPABASE_URL+"/functions/v1/raffle-admin-list";
 const ADMIN_SETUP_URL=SUPABASE_URL+"/functions/v1/raffle-admin-password-setup";
@@ -307,6 +308,7 @@ function showAdminTicketDetails(number,status){
   if(group.length&&group.every(x=>x.status==="reserved")&&!group.some(x=>x.expired)){
    const reminder=document.createElement("button");reminder.type="button";reminder.className="disabled-btn";reminder.style.marginTop="12px";reminder.style.background="#16845b";reminder.style.color="#fff";reminder.style.cursor="pointer";reminder.textContent="Recordar pago por WhatsApp";reminder.addEventListener("click",()=>openPaymentReminder(p.order_id));target.append(reminder);
    const action=document.createElement("button");action.type="button";action.className="disabled-btn";action.style.marginTop="8px";action.style.background="#c99a45";action.style.color="#172033";action.style.cursor="pointer";action.textContent="Confirmar pago recibido";action.addEventListener("click",()=>markOrderPaid(p.order_id,action));target.append(action);
+   const release=document.createElement("button");release.type="button";release.className="disabled-btn";release.style.marginTop="8px";release.style.background="#8b2f3c";release.style.color="#fff";release.style.cursor="pointer";release.textContent="Liberar reserva";release.addEventListener("click",()=>releaseOrder(p.order_id,release));target.append(release);
   }
  }else{const info=document.createElement("p");info.className="muted";info.textContent="Este número no tiene un participante activo asociado.";target.append(info)}
 }
@@ -442,6 +444,21 @@ function showConfirmDialog({title,message,confirmText="Confirmar",cancelText="Ca
   cancel.addEventListener("click",()=>finish(false));confirm.addEventListener("click",()=>finish(true));dialog.addEventListener("cancel",event=>{event.preventDefault();finish(false)});dialog.addEventListener("click",event=>{if(event.target===dialog)finish(false)});
   actions.append(cancel,confirm);content.append(heading,body,actions);dialog.append(content);document.body.append(dialog);dialog.showModal();cancel.focus();
  });
+}
+async function releaseOrder(orderId,button){
+ const participant=[...adminParticipantsByNumber.values()].find(p=>p.order_id===orderId);
+ const numbers=getOrderParticipants(participant).map(p=>Number(p.number)).sort((a,b)=>a-b);
+ if(!numbers.length){showAdminMessage("No se encontró la reserva.");return}
+ const label=numbers.map(n=>String(n).padStart(2,"0")).join(", ");
+ if(!(await showConfirmDialog({title:"Liberar reserva",message:"Los números "+label+" volverán a estar disponibles. Verifica antes que no hayas recibido el pago.",confirmText:"Sí, liberar"})))return;
+ const {data:{session}}=await supabaseClient.auth.getSession();if(!session){showAdminMessage("La sesión expiró. Vuelve a iniciar sesión.");await refreshAdmin();return}
+ button.disabled=true;showAdminMessage("Liberando reserva…");
+ try{
+  const response=await fetch(ADMIN_RELEASE_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({order_id:orderId})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo liberar la reserva.");
+  showAdminMessage("Reserva liberada. Números: "+label+".");
+  await loadPublicInfo();await loadAdminParticipants();showAdminTicketDetails(numbers[0],"available");
+ }catch(error){showAdminMessage("Error: "+error.message);button.disabled=false}
 }
 async function markOrderPaid(orderId,button){
  const participant=[...adminParticipantsByNumber.values()].find(p=>p.order_id===orderId);

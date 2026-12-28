@@ -122,6 +122,23 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 .admin-tool[open]>summary::after{content:"−"}
 .admin-tool[open]{padding-bottom:12px}
 .admin-finance,.admin-participants,.admin-config,#adminTicketSummary{scroll-margin-top:76px}
+
+/* Tarjeta principal unificada de la rifa */
+.hero{display:block;margin:20px 0}
+.raffle-card{padding:26px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#172438,#111c2c);box-shadow:0 18px 50px #0002}
+.raffle-card-top{display:grid;grid-template-columns:1fr minmax(250px,.8fr);gap:20px;align-items:center}
+.raffle-card-heading h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.045em;margin:10px 0 8px}
+.raffle-card-heading p{margin:0;color:var(--muted);font-size:16px}
+.raffle-card-prize{padding:20px 22px;border:1px solid #80602a;border-radius:16px;background:radial-gradient(circle at 85% 5%,#604a25,transparent 62%),#172438}
+.raffle-card-prize .amount{font-size:clamp(36px,5vw,52px);font-weight:850;color:var(--gold);letter-spacing:-.04em;margin:5px 0}
+.raffle-card-caption{color:#d9e2ef;font-size:13px}
+.raffle-card-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.raffle-card-facts .fact{min-width:0}
+.raffle-card-reference{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:12px;padding:12px 2px 0;border-top:1px solid var(--line);font-size:13px}
+.raffle-card-reference small{color:var(--muted)}
+.raffle-card-reference b{color:var(--text)}
+@media(max-width:720px){.hero{margin:12px 0}.raffle-card{padding:17px}.raffle-card-top{grid-template-columns:1fr;gap:14px}.raffle-card-heading h1{font-size:29px;margin:7px 0}.raffle-card-heading p{font-size:14px}.raffle-card-prize{padding:15px}.raffle-card-prize .amount{font-size:38px}.raffle-card-facts{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.raffle-card-facts .fact:last-child{grid-column:1/-1}.raffle-card-reference{margin-top:10px}}
+
 </style>
 </head>
 <body>
@@ -130,8 +147,18 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 <header><div class="brand"><div class="logo">R</div><div><strong>RIFA DIGITAL</strong><small>Una oportunidad para ganar</small></div></div><span class="pill" id="drawDateBadge">Cargando fecha del sorteo…</span></header>
 <main>
 <section class="hero">
-<div class="panel"><div class="eyebrow">Participa y gana</div><h1>Tu próximo millón puede estar aquí.</h1><p>Una rifa de 100 números. Elige tu número, registra tus datos y realiza el pago hasta las 10:00 p. m. del día del sorteo.</p><div class="facts"><div class="fact"><small>Valor por número</small><b id="ticketPrice">$20.000 COP</b></div><div class="fact"><small>Números disponibles</small><b>00 al 99</b></div><div class="fact"><small>Sorteo</small><b id="drawDateLong">16 de enero de 2027</b></div></div></div>
-<div class="prize"><div class="eyebrow">Premio principal</div><div class="amount" id="prizeAmount">$1.000.000</div><div class="muted">Un millón de pesos colombianos</div><div class="facts"><div class="fact"><small>Referencia</small><b id="drawSource">Lotería de Boyacá</b></div></div></div>
+<div class="raffle-card">
+ <div class="raffle-card-top">
+  <div class="raffle-card-heading"><div class="eyebrow">Rifa activa</div><h1>PARTICIPA Y GANA</h1><p>Tu próximo millón puede estar aquí.</p></div>
+  <div class="raffle-card-prize"><div class="eyebrow">Premio principal</div><div class="amount" id="prizeAmount">$1.000.000</div><div class="raffle-card-caption">Un millón de pesos colombianos</div></div>
+ </div>
+ <div class="raffle-card-facts">
+  <div class="fact"><small>Valor por número</small><b id="ticketPrice">$20.000 COP</b></div>
+  <div class="fact"><small>Números disponibles</small><b>00 al 99</b></div>
+  <div class="fact"><small>Sorteo</small><b id="drawDateLong">16 de enero de 2027</b></div>
+ </div>
+ <div class="raffle-card-reference"><small>Referencia</small><b id="drawSource">Lotería de Boyacá</b></div>
+</div>
 </section>
 <section><div class="section-head"><div><h2>Elige tu número</h2><p id="inventoryMessage">Consultando disponibilidad de números…</p></div><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente de pago</span><span><i class="dot paid"></i>Pagado · vendido</span></div></div><div class="ticket-grid" id="tickets" aria-label="Números de la rifa"></div>
 <div class="share-board-actions">

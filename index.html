@@ -112,6 +112,16 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 #reserveButton{width:100%;min-height:48px}
 .buy-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;min-height:52px;max-width:520px;margin:0 auto;border:0;border-radius:14px;background:var(--gold);color:#172033;font:inherit;font-weight:800;box-shadow:0 8px 30px #0008;cursor:pointer}
 .buy-bar[hidden]{display:none}
+/* Parche 5: menú y ajustes del panel */
+.admin-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 0;background:#101c2e}
+.admin-nav button{min-height:44px;padding:0 2px;border:1px solid var(--line);border-radius:10px;background:#1b2a44;color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.admin-tool{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.admin-tool>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:800;cursor:pointer;list-style:none}
+.admin-tool>summary::-webkit-details-marker{display:none}
+.admin-tool>summary::after{content:"+";color:var(--gold);font-size:20px}
+.admin-tool[open]>summary::after{content:"−"}
+.admin-tool[open]{padding-bottom:12px}
+.admin-finance,.admin-participants,.admin-config,#adminTicketSummary{scroll-margin-top:76px}
 </style>
 </head>
 <body>
@@ -143,7 +153,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 </div>
 <div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
-<div class="admin-payment" id="adminPaymentInfo"></div>
+<nav class="admin-nav" id="adminNav" aria-label="Secciones del panel"><button type="button" data-go=".admin-finance">Finanzas</button><button type="button" data-go=".admin-participants">Participantes</button><button type="button" data-go="#adminTicketSummary">Números</button><button type="button" data-go=".admin-config">Ajustes</button></nav>
 <details class="admin-accordion admin-finance">
  <summary><span class="config-summary-copy"><strong>Control financiero</strong><small>Meta de ventas, recaudo confirmado y premio</small></span></summary>
  <div class="admin-finance-content">
@@ -170,17 +180,6 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 </details>
 
 
-<section class="admin-winner-lookup" aria-labelledby="adminWinnerTitle">
- <h4 id="adminWinnerTitle">Consultar ganador</h4>
- <p class="muted">Ingresa las dos últimas cifras del resultado oficial para identificar al participante.</p>
- <div class="admin-winner-form">
-  <label class="sr-only" for="adminWinnerNumber">Número ganador</label>
-  <input id="adminWinnerNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="2" pattern="[0-9]{2}" placeholder="00" aria-describedby="adminWinnerHint">
-  <button id="adminWinnerSearch" type="button">Consultar ganador</button>
- </div>
- <p id="adminWinnerHint" class="muted admin-table-hint">Escribe un número entre 00 y 99.</p>
- <div id="adminWinnerResult" class="admin-winner-result" role="status" aria-live="polite">El resultado aparecerá aquí.</div>
-</section>
 <section class="admin-participants">
 <div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
 <div class="admin-participant-tools">
@@ -197,6 +196,22 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 <button type="button" class="admin-participants-more" id="adminParticipantsMore" hidden></button>
 <p class="muted admin-table-hint">Selecciona una fila para consultar el detalle del número.</p>
 </section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div class="admin-grid-filter" id="adminGridFilter" role="group" aria-label="Filtrar números"><button type="button" data-filter="" aria-pressed="true">Todos</button><button type="button" data-filter="free" aria-pressed="false">Libres</button><button type="button" data-filter="pending" aria-pressed="false">Pendientes</button></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
+<details class="admin-accordion admin-tool"><summary>Consultar ganador</summary>
+<section class="admin-winner-lookup" aria-labelledby="adminWinnerTitle">
+ <h4 id="adminWinnerTitle">Consultar ganador</h4>
+ <p class="muted">Ingresa las dos últimas cifras del resultado oficial para identificar al participante.</p>
+ <div class="admin-winner-form">
+  <label class="sr-only" for="adminWinnerNumber">Número ganador</label>
+  <input id="adminWinnerNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="2" pattern="[0-9]{2}" placeholder="00" aria-describedby="adminWinnerHint">
+  <button id="adminWinnerSearch" type="button">Consultar ganador</button>
+ </div>
+ <p id="adminWinnerHint" class="muted admin-table-hint">Escribe un número entre 00 y 99.</p>
+ <div id="adminWinnerResult" class="admin-winner-result" role="status" aria-live="polite">El resultado aparecerá aquí.</div>
+</section>
+</details>
+<details class="admin-accordion admin-tool"><summary>Pago por Nequi</summary>
+<div class="admin-payment" id="adminPaymentInfo"></div>
+</details>
 <details class="admin-accordion admin-config">
 <summary><span class="config-summary-copy"><strong>Configuración de la rifa</strong><small>Precio, premio, fecha y datos del organizador</small></span></summary>
 <div class="config-content">
@@ -653,6 +668,12 @@ async function loadPublicInfo(){
 const adminPanel=document.getElementById("adminPanel"), adminMessage=document.getElementById("adminMessage");
 document.getElementById("buyBar").addEventListener("click",()=>document.getElementById("reservationForm").scrollIntoView({behavior:"smooth",block:"center"}));
 if("IntersectionObserver" in window)new IntersectionObserver(entries=>{formInView=entries[0].isIntersecting;updateBuyBar()}).observe(document.getElementById("reservationForm"));
+document.getElementById("adminNav").addEventListener("click",event=>{
+ const chosen=event.target.closest("button");if(!chosen)return;
+ const target=document.querySelector(chosen.dataset.go);
+ if(target.tagName==="DETAILS")target.open=true;
+ target.scrollIntoView({behavior:"smooth",block:"start"});
+});
 document.getElementById("adminGridFilter").addEventListener("click",event=>{
  const chosen=event.target.closest("button");if(!chosen)return;
  document.getElementById("adminTicketGrid").dataset.filter=chosen.dataset.filter;

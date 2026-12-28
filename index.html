@@ -188,6 +188,15 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
  #adminEditor #refreshFinancialControl{width:100%;min-width:0}
 }
 
+/* Parche 6: una sección a la vez, detalle fijo y avisos */
+[data-active="finanzas"]>[data-pane]:not([data-pane="finanzas"]),[data-active="participantes"]>[data-pane]:not([data-pane="participantes"]),[data-active="numeros"]>[data-pane]:not([data-pane="numeros"]),[data-active="ajustes"]>[data-pane]:not([data-pane="ajustes"]){display:none!important}
+.admin-nav button[aria-pressed="true"]{background:var(--gold);color:#172033}
+#adminTicketDetail{display:none}
+#adminTicketDetail.open{display:block;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;max-width:520px;margin:0 auto;max-height:75vh;overflow:auto;background:#0d1828;box-shadow:0 -10px 40px #000b}
+.sheet-close{float:right;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#1b2a44;color:var(--text);font:inherit;cursor:pointer}
+button:active{transform:scale(.97);filter:brightness(1.2)}
+.toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;max-width:520px;margin:0 auto;padding:14px;border:1px solid var(--gold);border-radius:12px;background:#1b2a44;color:#fff;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -229,7 +238,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 </div>
 <div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
-<nav class="admin-nav" id="adminNav" aria-label="Secciones del panel"><button type="button" data-go=".admin-finance">Finanzas</button><button type="button" data-go=".admin-participants">Participantes</button><button type="button" data-go="#adminTicketSummary">Números</button><button type="button" data-go=".admin-config">Ajustes</button></nav>
+<nav class="admin-nav" id="adminNav" aria-label="Secciones del panel"><button type="button" data-go="finanzas">Finanzas</button><button type="button" data-go="participantes">Participantes</button><button type="button" data-go="numeros">Números</button><button type="button" data-go="ajustes">Ajustes</button></nav>
 <details class="admin-accordion admin-finance">
  <summary><span class="config-summary-copy"><strong>Finanzas</strong><small>Solo pagos confirmados</small></span><span class="admin-finance-chevron" aria-hidden="true"></span></summary>
  <div class="admin-finance-content">
@@ -318,6 +327,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 <footer>Rifa Digital · Los datos públicos se consultan desde el sistema. La modificación de la fecha requiere acceso administrativo. Las reservas y pagos se gestionan desde el panel administrativo. <button id="adminToggle" type="button" style="background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:inherit">Administración</button></footer>
 </div>
 <button type="button" class="buy-bar" id="buyBar" hidden></button>
+<div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const PRODUCTION_HOSTNAMES = new Set([
@@ -431,10 +441,12 @@ function getOrderParticipants(participant){
 }
 function showAdminTicketDetails(number,status){
  const target=document.getElementById("adminTicketDetail");if(!target)return;
+ target.classList.add("open");
  const p=adminParticipantsByNumber.get(Number(number));target.innerHTML="";
  const group=p?getOrderParticipants(p):[];
  const numbers=group.map(x=>Number(x.number)).sort((a,b)=>a-b);
  const total=group.reduce((sum,x)=>sum+Number(x.amount_cop||0),0);
+ const close=document.createElement("button");close.type="button";close.className="sheet-close";close.textContent="Cerrar";close.addEventListener("click",()=>target.classList.remove("open"));target.append(close);
  const heading=document.createElement("strong");heading.textContent="Compra · "+numbers.map(n=>String(n).padStart(2,"0")).join(", ");target.append(heading);
  const state=document.createElement("p");state.className="muted";state.textContent=group.length&&group.every(x=>x.status==="paid")?"PAGADA · todos los números confirmados":group.some(x=>x.expired)?"RESERVA VENCIDA":"PENDIENTE DE PAGO";target.append(state);
  if(p){
@@ -481,7 +493,7 @@ function renderAdminParticipantTable(){
   const state=document.createElement("td");const badge=document.createElement("span");const paid=o.items.every(p=>p.status==="paid"),expired=o.items.some(p=>p.expired);badge.className="admin-status "+(paid?"is-paid":expired?"is-expired":"is-pending");badge.textContent=paid?"PAGADO":expired?"VENCIDO":"PENDIENTE";state.append(badge);
   const date=document.createElement("td");date.textContent="Total: "+formatCOP(o.total)+" · "+(paid?"Pago confirmado":o.expires_at?"Vence: "+new Date(o.expires_at).toLocaleString("es-CO"):"Sin fecha");
   tr.append(nums,name,phone,state,date);
-  const open=()=>{showAdminTicketDetails(o.numbers[0],o.status==="paid"?"paid":"reserved");document.getElementById("adminTicketDetail")?.scrollIntoView({behavior:"smooth",block:"center"})};
+  const open=()=>{showAdminTicketDetails(o.numbers[0],o.status==="paid"?"paid":"reserved")};
   tr.addEventListener("click",open);tr.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open()}});
   target.append(tr);
  }
@@ -747,12 +759,30 @@ async function loadPublicInfo(){
 const adminPanel=document.getElementById("adminPanel"), adminMessage=document.getElementById("adminMessage");
 document.getElementById("buyBar").addEventListener("click",()=>document.getElementById("reservationForm").scrollIntoView({behavior:"smooth",block:"center"}));
 if("IntersectionObserver" in window)new IntersectionObserver(entries=>{formInView=entries[0].isIntersecting;updateBuyBar()}).observe(document.getElementById("reservationForm"));
-document.getElementById("adminNav").addEventListener("click",event=>{
- const chosen=event.target.closest("button");if(!chosen)return;
- const target=document.querySelector(chosen.dataset.go);
- if(target.tagName==="DETAILS")target.open=true;
- target.scrollIntoView({behavior:"smooth",block:"start"});
-});
+const adminNav=document.getElementById("adminNav"),adminEditorPane=adminNav.parentElement,adminDetail=document.getElementById("adminTicketDetail");
+let pane="";
+for(const el of [...adminEditorPane.children]){
+ if(el===adminNav)continue;
+ if(el.matches(".admin-finance"))pane="finanzas";
+ else if(el.matches(".admin-participants"))pane="participantes";
+ else if(el.matches("h4"))pane="numeros";
+ else if(el.matches(".admin-tool,.admin-config"))pane="ajustes";
+ if(pane&&el!==adminDetail&&el.id!=="adminMessage")el.dataset.pane=pane;
+}
+adminEditorPane.append(adminDetail);
+function showPane(name){
+ adminEditorPane.dataset.active=name;adminDetail.classList.remove("open");
+ adminNav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.go===name?"true":"false"));
+ const target=adminEditorPane.querySelector('details[data-pane="'+name+'"]');if(target&&name==="finanzas")target.open=true;
+}
+adminNav.addEventListener("click",event=>{const chosen=event.target.closest("button");if(!chosen)return;showPane(chosen.dataset.go);adminNav.scrollIntoView({block:"start"})});
+showPane("finanzas");
+const toast=document.getElementById("toast");let toastTimer;
+for(const id of ["adminMessage","shareBoardStatus","reservationMessage"]){
+ const source=document.getElementById(id);if(!source)continue;
+ new MutationObserver(()=>{const text=source.textContent.trim();if(!text)return;toast.textContent=text;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),4000)}).observe(source,{childList:true,characterData:true,subtree:true});
+}
+document.getElementById("refreshFinancialControl")?.addEventListener("click",()=>{toast.textContent="Actualizando cifras…";toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2500)});
 document.getElementById("adminGridFilter").addEventListener("click",event=>{
  const chosen=event.target.closest("button");if(!chosen)return;
  document.getElementById("adminTicketGrid").dataset.filter=chosen.dataset.filter;

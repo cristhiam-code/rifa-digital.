@@ -75,7 +75,7 @@
 .share-board-button{border:0;border-radius:11px;padding:13px 18px;background:#c99a45;color:#172033;font:inherit;font-weight:850;cursor:pointer}
 .share-board-button:disabled{opacity:.6;cursor:wait}
 .share-board-help{font-size:12px;color:var(--muted);margin:8px 0 0}
-.appearance-content{display:grid;gap:13px}.appearance-content select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#111f31;color:var(--text);font:inherit}.appearance-swatches{display:flex;gap:7px}.appearance-swatches span{height:30px;flex:1;border-radius:8px;border:1px solid #ffffff30}.appearance-colors{display:grid;gap:8px}.appearance-colors label{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#111f31}.appearance-colors input{width:44px;height:34px;border:0;background:transparent}.appearance-preview{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220}.appearance-preview-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.appearance-preview-grid span{padding:10px 2px;border-radius:7px;text-align:center;font-weight:800}.appearance-preview-grid .available{background:var(--appearance-available,#16a34a);color:#fff}.appearance-preview-grid .reserved{background:var(--appearance-reserved,#f59e0b);color:#172033}.appearance-preview-grid .paid{background:var(--appearance-paid,#26364d);color:#fff}.appearance-preview small{color:var(--muted)}.ticket.muted-unavailable{opacity:.22;filter:saturate(.25)}.ticket.ticket-hidden{visibility:hidden;pointer-events:none}
+.appearance-content{display:grid;gap:13px}.appearance-content select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#111f31;color:var(--text);font:inherit}.appearance-swatches{display:flex;gap:7px}.appearance-swatches span{height:30px;flex:1;border-radius:8px;border:1px solid #ffffff30}.appearance-colors{display:grid;gap:8px}.appearance-colors label{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#111f31}.appearance-colors input{width:44px;height:34px;border:0;background:transparent}.appearance-preview{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1220}.appearance-preview-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.appearance-preview-grid span{padding:10px 2px;border-radius:7px;text-align:center;font-weight:800}.appearance-preview-grid .available{background:var(--appearance-available,#16a34a);color:#fff}.appearance-preview-grid .reserved{background:var(--appearance-reserved,#f59e0b);color:#172033}.appearance-preview-grid .paid{background:var(--appearance-paid,#26364d);color:#fff}.appearance-preview small{color:var(--muted)}.ticket.muted-unavailable{opacity:.22;filter:saturate(.25)}.ticket.ticket-hidden{display:none}
 /* Parche 1: legibilidad en celular */
 .admin-finance-card strong{font-size:clamp(17px,4.6vw,25px);white-space:nowrap;overflow-wrap:normal}
 summary .config-summary-copy{display:grid;gap:2px;min-width:0}
@@ -93,6 +93,15 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 .admin-participant-table td:nth-child(1){grid-column:1;grid-row:1;font-size:16px}
 .admin-participant-table td:nth-child(4){grid-column:2;grid-row:1}
 .admin-participant-table td:nth-child(5){color:var(--muted);font-size:12px}
+}
+/* Parche 3: inicio compacto en celular */
+@media(max-width:720px){
+.hero{gap:10px;margin:12px 0}
+.hero .panel,.hero .prize{padding:16px}
+.hero h1{font-size:28px;margin:8px 0}
+.hero p{margin:0;font-size:14px}
+.hero .facts{margin-top:10px;gap:8px}
+.prize .amount{font-size:36px;margin:4px 0}
 }
 </style>
 </head>
@@ -434,7 +443,8 @@ function renderAdminFinancialControl(){
  set("financePaidCount",paidCount+" / 100");
  set("financeReservedCount",String(reservedCount));
  set("financeAvailableCount",String(availableCount));
- set("financeAfterPrize",formatCOP(afterPrize));
+ set("financeAfterPrize",formatCOP(Math.abs(afterPrize)));
+ const afterLabel=document.getElementById("financeAfterPrize")?.previousElementSibling;if(afterLabel)afterLabel.textContent=afterPrize<0?"Falta para cubrir el premio":"Sobra después de separar el premio";
  const balance=document.getElementById("financeAfterPrize");if(balance)balance.style.color=afterPrize>=0?"var(--green)":"var(--gold)";
 }
 

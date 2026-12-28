@@ -188,6 +188,50 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
  #adminEditor #refreshFinancialControl{width:100%;min-width:0}
 }
 
+
+/* Panel administrativo: dashboard compacto, prioriza participantes en móvil */
+.admin-dashboard-heading h3{margin:0;font-size:22px}.admin-dashboard-heading p{margin:3px 0 14px;color:var(--muted);font-size:13px}
+.admin-finance summary{display:none}
+.admin-finance{margin:0 0 14px;border:0;background:transparent;overflow:visible}
+.admin-finance-content{padding:0}
+.admin-dashboard-finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.admin-dashboard-finance-card{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#121d2e}
+.admin-dashboard-finance-card small{display:block;color:var(--muted);font-size:12px}
+.admin-dashboard-finance-card strong{display:block;margin-top:2px;font-size:clamp(19px,5vw,24px);font-weight:850;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.admin-dashboard-finance-card:nth-child(1) strong{color:var(--green)}
+.admin-dashboard-finance-card:nth-child(2) strong{color:#ffbd4d}
+.admin-finance-progress{margin-top:10px;padding:10px 12px}
+.admin-finance-progress p{margin:6px 0 0;font-size:11px}
+.admin-dashboard-extra{margin:8px 2px;color:var(--muted);font-size:12px}.admin-dashboard-extra strong{color:var(--gold)}
+.admin-finance-counts{margin-top:10px}
+.admin-finance-counts>div{padding:9px 7px;text-align:center}
+.admin-finance-counts strong{font-size:17px}
+.admin-participants{margin:14px 0 20px;padding:0;border:0;background:transparent}
+.admin-participants-title h4{margin:0;font-size:18px}.admin-participants-title p{margin:2px 0 10px;font-size:12px}
+.admin-participant-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:10px}
+.admin-participant-tools input{padding:12px 13px;border-radius:12px;background:#121d2e}
+.admin-participant-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.admin-participant-filters button{min-height:44px;border:0;border-radius:12px;background:#1b2a44;color:var(--text);font:inherit;font-weight:750}
+.admin-participant-filters button[aria-pressed="true"]{background:var(--gold);color:#172033}
+.admin-participant-list{display:grid;gap:10px}
+.admin-participant-card{padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:#121d2e;min-width:0}
+.admin-participant-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.admin-participant-numbers{color:var(--gold);font-size:16px;font-weight:850;font-variant-numeric:tabular-nums}
+.admin-participant-name{font-size:15px;font-weight:650}
+.admin-participant-state{flex:none;font-size:11px;font-weight:750}
+.admin-participant-state.is-pending,.admin-participant-state.is-expired{color:#ffbd4d}
+.admin-participant-state.is-paid{color:var(--green)}
+.admin-participant-meta{margin:5px 0 10px;color:var(--muted);font-size:12px}
+.admin-participant-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admin-participant-actions button{min-height:44px;border:0;border-radius:12px;color:white;font:inherit;font-size:13px;font-weight:750}
+.admin-participant-actions .admin-action-confirm{grid-column:1/-1;background:#c99a45;color:#172033}
+.admin-participant-actions .admin-action-whatsapp{background:#147a55}
+.admin-participant-actions .admin-action-release{background:#922f3c}
+.admin-participant-actions button:disabled{opacity:.45}
+.admin-participant-paid-note{margin:8px 0 0;color:var(--green);font-size:12px}
+.admin-participant-empty{padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+@media(min-width:721px){.admin-participant-tools{grid-template-columns:minmax(220px,1fr)}.admin-participant-card{padding:14px 16px}.admin-participant-actions{grid-template-columns:1fr 1fr 1fr}.admin-participant-actions .admin-action-confirm{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -222,27 +266,27 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 </section>
 </main>
 <section class="info" id="adminPanel" hidden style="margin:0 0 28px">
-<h3>Administración de la rifa</h3>
-<p>Panel privado para consultar participantes, reservas y pagos.</p>
+<div class="admin-dashboard-heading"><h3>Panel de la rifa</h3><p>Resumen financiero y gestión de participantes.</p></div>
 <div id="adminLogin">
 <div class="field"><label for="adminEmail">Correo administrador</label><input id="adminEmail" type="email" value="cristhiam.code@gmail.com" readonly></div><div class="field" style="margin-top:12px"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Escribe tu contraseña"></div><button class="disabled-btn" id="adminLoginButton" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Iniciar sesión</button><button id="showPasswordSetup" type="button" style="margin-top:10px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer">Configurar contraseña inicial (código de un solo uso)</button>
 </div>
 <div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
-<nav class="admin-nav" id="adminNav" aria-label="Secciones del panel"><button type="button" data-go=".admin-finance">Finanzas</button><button type="button" data-go=".admin-participants">Participantes</button><button type="button" data-go="#adminTicketSummary">Números</button><button type="button" data-go=".admin-config">Ajustes</button></nav>
-<details class="admin-accordion admin-finance">
+
+<details class="admin-accordion admin-finance" open>
  <summary><span class="config-summary-copy"><strong>Finanzas</strong><small>Solo pagos confirmados</small></span><span class="admin-finance-chevron" aria-hidden="true"></span></summary>
  <div class="admin-finance-content">
-  <div class="admin-finance-received"><small>Dinero recibido</small><strong id="financeCollected">$0</strong></div>
+  <div class="admin-dashboard-finance-grid">
+   <div class="admin-dashboard-finance-card"><small>Recibido</small><strong id="financeCollected">$0</strong></div>
+   <div class="admin-dashboard-finance-card"><small>Por cobrar</small><strong id="financePending">$0</strong></div>
+   <div class="admin-dashboard-finance-card"><small>Meta</small><strong id="financeSalesTarget">$0</strong></div>
+   <div class="admin-dashboard-finance-card"><small>Premio</small><strong id="financePrizeAmount">$0</strong></div>
+  </div>
   <div class="admin-finance-progress">
    <div class="admin-finance-track"><div id="financeProgressBar"></div></div>
    <p id="financeProgressDetail" class="muted">0% de la meta de $0</p>
   </div>
-  <div class="admin-finance-values">
-   <div><span>Por cobrar</span><strong id="financePending">$0</strong></div>
-   <div><span>Premio</span><strong id="financePrizeAmount">$0</strong></div>
-   <div><span>Falta para cubrir el premio</span><strong id="financeAfterPrize">$0</strong></div>
-  </div>
+  <p class="admin-dashboard-extra">Falta para cubrir el premio: <strong id="financeAfterPrize">$0</strong></p>
   <div class="admin-finance-counts">
    <div><small>Pagados</small><strong id="financePaidCount">0</strong></div>
    <div><small>Reservados</small><strong id="financeReservedCount">0</strong></div>
@@ -254,20 +298,19 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 
 
 <section class="admin-participants">
-<div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
+<div class="admin-participants-title"><h4>Participantes</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div>
+ 
 <div class="admin-participant-tools">
 <input id="adminParticipantSearch" type="search" placeholder="Buscar nombre, teléfono o número…" aria-label="Buscar participantes">
-<select id="adminParticipantStatus" aria-label="Filtrar por estado"><option value="all">Todos</option><option value="paid">Pagados</option><option value="pending">Pendientes</option><option value="expired">Vencidos</option></select>
-<select id="adminParticipantSort" aria-label="Ordenar participantes"><option value="recent">Más recientes</option><option value="number">Número</option><option value="name">Nombre</option><option value="status">Estado</option></select>
+<div class="admin-participant-filters" id="adminParticipantFilters" role="group" aria-label="Filtrar participantes">
+<button type="button" data-status="pending" aria-pressed="true">Pendientes</button><button type="button" data-status="paid" aria-pressed="false">Pagados</button><button type="button" data-status="all" aria-pressed="false">Todos</button>
 </div>
-<div class="admin-table-scroll">
-<table class="admin-participant-table">
-<thead><tr><th>N.º</th><th>Participante</th><th>Teléfono</th><th>Estado</th><th>Fecha / vencimiento</th></tr></thead>
-<tbody id="adminParticipants"><tr><td colspan="5" class="muted">Cargando participantes…</td></tr></tbody>
-</table>
+<select id="adminParticipantStatus" aria-label="Estado de participantes" hidden><option value="pending" selected>Pendientes</option><option value="paid">Pagados</option><option value="all">Todos</option></select>
+<select id="adminParticipantSort" aria-label="Ordenar participantes" hidden><option value="recent">Más recientes</option><option value="number">Número</option><option value="name">Nombre</option><option value="status">Estado</option></select>
 </div>
+<div class="admin-participant-list" id="adminParticipants"><p class="muted">Cargando participantes…</p></div>
 <button type="button" class="admin-participants-more" id="adminParticipantsMore" hidden></button>
-<p class="muted admin-table-hint">Selecciona una fila para consultar el detalle del número.</p>
+<p class="muted admin-table-hint">Los pagos se confirman únicamente después de verificar el ingreso.</p>
 </section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div class="admin-grid-filter" id="adminGridFilter" role="group" aria-label="Filtrar números"><button type="button" data-filter="" aria-pressed="true">Todos</button><button type="button" data-filter="free" aria-pressed="false">Libres</button><button type="button" data-filter="pending" aria-pressed="false">Pendientes</button></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
 <details class="admin-accordion admin-tool"><summary>Consultar ganador</summary>
 <section class="admin-winner-lookup" aria-labelledby="adminWinnerTitle">
@@ -454,7 +497,7 @@ let participantLimit=20;
 function renderAdminParticipantTable(){
  const target=document.getElementById("adminParticipants");if(!target)return;
  const search=(document.getElementById("adminParticipantSearch")?.value||"").trim().toLocaleLowerCase("es");
- const statusFilter=document.getElementById("adminParticipantStatus")?.value||"all";
+ const statusFilter=document.getElementById("adminParticipantStatus")?.value||"pending";
  const sort=document.getElementById("adminParticipantSort")?.value||"recent";
  const orders=new Map();
  for(const p of adminParticipantsByNumber.values()){
@@ -465,25 +508,37 @@ function renderAdminParticipantTable(){
  let rows=[...orders.values()].filter(o=>{
   const status=o.items.every(p=>p.status==="paid")?"paid":o.items.some(p=>p.expired)?"expired":"pending";
   const text=[o.full_name,o.phone,o.numbers.join(" ")].join(" ").toLocaleLowerCase("es");
-  return (statusFilter==="all"||status===statusFilter)&&text.includes(search);
+  return (statusFilter==="all"||(statusFilter==="pending"&&status!=="paid")||status===statusFilter)&&text.includes(search);
  });
  rows.forEach(o=>o.numbers.sort((a,b)=>a-b));
- rows.sort((a,b)=>sort==="number"?a.numbers[0]-b.numbers[0]:sort==="name"?String(a.full_name||"").localeCompare(String(b.full_name||""),"es"):sort==="status"?Number(a.items.every(p=>p.status==="paid"))-Number(b.items.every(p=>p.status==="paid")):String(b.reserved_at||"").localeCompare(String(a.reserved_at||"")));
+ rows.sort((a,b)=>sort==="number"?a.numbers[0]-b.numbers[0]:sort==="name"?String(a.full_name||"").localeCompare(String(b.full_name||""),"es"):String(b.reserved_at||"").localeCompare(String(a.reserved_at||"")));
  target.innerHTML="";
  const more=document.getElementById("adminParticipantsMore"),left=rows.length-participantLimit;
  if(more){more.hidden=left<=0;more.textContent="Ver "+Math.min(20,left)+" más"}
- if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="muted";td.textContent="No hay compras que coincidan con la búsqueda.";tr.append(td);target.append(tr);return}
+ if(!rows.length){const empty=document.createElement("p");empty.className="muted admin-participant-empty";empty.textContent="No hay participantes que coincidan con este filtro.";target.append(empty);return}
  for(const o of rows.slice(0,participantLimit)){
-  const tr=document.createElement("tr");tr.className="admin-participant-row";tr.tabIndex=0;tr.setAttribute("role","button");
-  const nums=document.createElement("td");nums.className="admin-table-number";nums.textContent=o.numbers.map(n=>String(n).padStart(2,"0")).join(", ");
-  const name=document.createElement("td");name.textContent=o.full_name||"Sin nombre";
-  const phone=document.createElement("td");phone.textContent=o.phone||"Sin teléfono";
-  const state=document.createElement("td");const badge=document.createElement("span");const paid=o.items.every(p=>p.status==="paid"),expired=o.items.some(p=>p.expired);badge.className="admin-status "+(paid?"is-paid":expired?"is-expired":"is-pending");badge.textContent=paid?"PAGADO":expired?"VENCIDO":"PENDIENTE";state.append(badge);
-  const date=document.createElement("td");date.textContent="Total: "+formatCOP(o.total)+" · "+(paid?"Pago confirmado":o.expires_at?"Vence: "+new Date(o.expires_at).toLocaleString("es-CO"):"Sin fecha");
-  tr.append(nums,name,phone,state,date);
-  const open=()=>{showAdminTicketDetails(o.numbers[0],o.status==="paid"?"paid":"reserved");document.getElementById("adminTicketDetail")?.scrollIntoView({behavior:"smooth",block:"center"})};
-  tr.addEventListener("click",open);tr.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open()}});
-  target.append(tr);
+  const paid=o.items.every(p=>p.status==="paid"),expired=o.items.some(p=>p.expired),status=paid?"paid":expired?"expired":"pending";
+  const card=document.createElement("article");card.className="admin-participant-card";
+  const top=document.createElement("div");top.className="admin-participant-card-top";
+  const identity=document.createElement("div");
+  const numbers=document.createElement("strong");numbers.className="admin-participant-numbers";numbers.textContent=o.numbers.map(n=>String(n).padStart(2,"0")).join(", ");
+  const name=document.createElement("span");name.className="admin-participant-name";name.textContent=o.full_name||"Sin nombre";
+  identity.append(numbers,document.createTextNode(" · "),name);
+  const badge=document.createElement("span");badge.className="admin-participant-state "+(paid?"is-paid":expired?"is-expired":"is-pending");badge.textContent=paid?"Pagado":expired?"Vencido":"Pendiente";
+  top.append(identity,badge);
+  const detail=document.createElement("p");detail.className="admin-participant-meta";detail.textContent=(o.phone||"Sin teléfono")+" · Total "+formatCOP(o.total);
+  card.append(top,detail);
+  if(!paid){
+   const actions=document.createElement("div");actions.className="admin-participant-actions";
+   const primary=document.createElement("button");primary.type="button";primary.className="admin-action-confirm";primary.textContent="Confirmar pago";primary.addEventListener("click",()=>markOrderPaid(o.order_id,primary));
+   const whatsapp=document.createElement("button");whatsapp.type="button";whatsapp.className="admin-action-whatsapp";whatsapp.textContent="WhatsApp";whatsapp.addEventListener("click",()=>openPaymentReminder(o.order_id));
+   const release=document.createElement("button");release.type="button";release.className="admin-action-release";release.textContent="Liberar reserva";release.addEventListener("click",()=>releaseOrder(o.order_id,release));
+   if(expired){whatsapp.disabled=true;whatsapp.title="La reserva venció";}
+   actions.append(primary,whatsapp,release);card.append(actions);
+  }else{
+   const paidNote=document.createElement("p");paidNote.className="admin-participant-paid-note";paidNote.textContent="Pago confirmado";card.append(paidNote);
+  }
+  target.append(card);
  }
 }
 function lookupWinner(){
@@ -747,11 +802,11 @@ async function loadPublicInfo(){
 const adminPanel=document.getElementById("adminPanel"), adminMessage=document.getElementById("adminMessage");
 document.getElementById("buyBar").addEventListener("click",()=>document.getElementById("reservationForm").scrollIntoView({behavior:"smooth",block:"center"}));
 if("IntersectionObserver" in window)new IntersectionObserver(entries=>{formInView=entries[0].isIntersecting;updateBuyBar()}).observe(document.getElementById("reservationForm"));
-document.getElementById("adminNav").addEventListener("click",event=>{
- const chosen=event.target.closest("button");if(!chosen)return;
- const target=document.querySelector(chosen.dataset.go);
- if(target.tagName==="DETAILS")target.open=true;
- target.scrollIntoView({behavior:"smooth",block:"start"});
+document.getElementById("adminParticipantFilters")?.addEventListener("click",event=>{
+ const chosen=event.target.closest("button[data-status]");if(!chosen)return;
+ document.getElementById("adminParticipantStatus").value=chosen.dataset.status;
+ event.currentTarget.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",button===chosen?"true":"false"));
+ participantLimit=20;renderAdminParticipantTable();
 });
 document.getElementById("adminGridFilter").addEventListener("click",event=>{
  const chosen=event.target.closest("button");if(!chosen)return;

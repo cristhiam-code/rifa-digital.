@@ -257,7 +257,7 @@ function renderTickets(tickets){
  applyAppearanceSettings();
 }
 function selectTicket(number){
- if(selectedNumbers.has(number))selectedNumbers.delete(number);else selectedNumbers.add(number);
+ if(selectedNumbers.has(number))selectedNumbers.delete(number);else if(selectedNumbers.size>=10){document.getElementById("reservationMessage").textContent="Puedes elegir máximo 10 números por compra.";return}else selectedNumbers.add(number);
  const numbers=[...selectedNumbers].sort((a,b)=>a-b);
  document.getElementById("selected").value=numbers.map(n=>String(n).padStart(2,"0")).join(", ");
  document.getElementById("reservationMessage").textContent=numbers.length
@@ -571,7 +571,8 @@ async function loadPublicInfo(){
   document.getElementById("reserveButton").textContent=reservationsEnabled?"Solicitar reserva":"Inscripciones cerradas temporalmente";
   const deadlinePassed=Date.now()>=new Date(r.draw_date+"T22:00:00-05:00").getTime();
   document.getElementById("reservationHelp").textContent=reservationsEnabled?"Selecciona un número disponible y registra tus datos. La reserva se mantiene hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"El plazo de ventas y pagos de esta rifa ya terminó.":"Las inscripciones están cerradas mientras se verifican los requisitos legales y se autoriza la apertura de ventas.";
-  document.getElementById("globalNotice").textContent=reservationsEnabled?"VENTAS ABIERTAS · Reserva tu número y paga hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"VENTA CERRADA · El plazo de pago terminó.":"VENTA CERRADA · La inscripción se habilitará cuando se verifiquen los requisitos legales.";
+  if(IS_PRODUCTION)document.getElementById("globalNotice").hidden=false;
+  if(IS_PRODUCTION)document.getElementById("globalNotice").textContent=reservationsEnabled?"VENTAS ABIERTAS · Reserva tu número y paga hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"VENTA CERRADA · El plazo de pago terminó.":"VENTA CERRADA · La inscripción se habilitará cuando se verifiquen los requisitos legales.";
   document.getElementById("drawDateLong").textContent=dateLong(r.draw_date);
   document.getElementById("ticketPrice").textContent=formatCOP(r.ticket_price_cop)+" COP";
   document.getElementById("prizeAmount").textContent=formatCOP(r.prize_amount_cop);

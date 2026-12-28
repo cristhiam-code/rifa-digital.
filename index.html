@@ -103,6 +103,15 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 .hero .facts{margin-top:10px;gap:8px}
 .prize .amount{font-size:36px;margin:4px 0}
 }
+/* Parche 4: filtro del panel y compra */
+.admin-grid-filter{display:flex;gap:8px;margin-top:10px}
+.admin-grid-filter button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#1b2a44;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.admin-grid-filter button[aria-pressed="true"]{background:var(--gold);color:#172033}
+#adminTicketGrid[data-filter="free"] .admin-ticket:is(.reserved,.paid),#adminTicketGrid[data-filter="pending"] .admin-ticket:not(.reserved){display:none}
+.consent input{width:22px;height:22px;flex:none}
+#reserveButton{width:100%;min-height:48px}
+.buy-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;min-height:52px;max-width:520px;margin:0 auto;border:0;border-radius:14px;background:var(--gold);color:#172033;font:inherit;font-weight:800;box-shadow:0 8px 30px #0008;cursor:pointer}
+.buy-bar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -187,7 +196,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 </div>
 <button type="button" class="admin-participants-more" id="adminParticipantsMore" hidden></button>
 <p class="muted admin-table-hint">Selecciona una fila para consultar el detalle del número.</p>
-</section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
+</section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div class="admin-grid-filter" id="adminGridFilter" role="group" aria-label="Filtrar números"><button type="button" data-filter="" aria-pressed="true">Todos</button><button type="button" data-filter="free" aria-pressed="false">Libres</button><button type="button" data-filter="pending" aria-pressed="false">Pendientes</button></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
 <details class="admin-accordion admin-config">
 <summary><span class="config-summary-copy"><strong>Configuración de la rifa</strong><small>Precio, premio, fecha y datos del organizador</small></span></summary>
 <div class="config-content">
@@ -220,6 +229,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 </section>
 <footer>Rifa Digital · Los datos públicos se consultan desde el sistema. La modificación de la fecha requiere acceso administrativo. Las reservas y pagos se gestionan desde el panel administrativo. <button id="adminToggle" type="button" style="background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:inherit">Administración</button></footer>
 </div>
+<button type="button" class="buy-bar" id="buyBar" hidden></button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const PRODUCTION_HOSTNAMES = new Set([
@@ -294,6 +304,13 @@ function selectTicket(number){
   :"No has seleccionado números.";
  const current=[...grid.querySelectorAll(".ticket")];
  current.forEach((button,n)=>{button.classList.toggle("selected",selectedNumbers.has(n));button.setAttribute("aria-pressed",selectedNumbers.has(n)?"true":"false")});
+ updateBuyBar();
+}
+let formInView=false;
+function updateBuyBar(){
+ const bar=document.getElementById("buyBar"),count=selectedNumbers.size;
+ bar.hidden=!count||formInView;
+ bar.textContent="Continuar · "+count+(count===1?" número":" números")+" · "+formatCOP(count*currentTicketPrice);
 }
 function renderAdminTickets(tickets){
  const adminGrid=document.getElementById("adminTicketGrid");
@@ -634,6 +651,13 @@ async function loadPublicInfo(){
  }catch(error){msg.textContent="No fue posible cargar los datos actuales. Recarga la página más tarde.";console.error(error)}
 }
 const adminPanel=document.getElementById("adminPanel"), adminMessage=document.getElementById("adminMessage");
+document.getElementById("buyBar").addEventListener("click",()=>document.getElementById("reservationForm").scrollIntoView({behavior:"smooth",block:"center"}));
+if("IntersectionObserver" in window)new IntersectionObserver(entries=>{formInView=entries[0].isIntersecting;updateBuyBar()}).observe(document.getElementById("reservationForm"));
+document.getElementById("adminGridFilter").addEventListener("click",event=>{
+ const chosen=event.target.closest("button");if(!chosen)return;
+ document.getElementById("adminTicketGrid").dataset.filter=chosen.dataset.filter;
+ event.currentTarget.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===chosen?"true":"false"));
+});
 document.getElementById("reservationForm").addEventListener("submit",async(event)=>{
  event.preventDefault();
  const message=document.getElementById("reservationMessage"),button=document.getElementById("reserveButton");
@@ -650,7 +674,7 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
   const expiry=new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date(result.reservation_expires_at));
   const label=(result.numbers||numbers).map(n=>String(n).padStart(2,"0")).join(", ");
   message.textContent=IS_PRODUCTION?"¡Reserva creada! Números: "+label+". Total: "+formatCOP(result.total_amount_cop)+". Paga antes del "+expiry+" por Nequi. Tu compra se confirmará cuando el administrador verifique el ingreso.":"Compra de prueba creada. Números: "+label+". Total simulado: "+formatCOP(result.total_amount_cop)+". No realices ninguna transferencia.";
-  selectedNumbers.clear();document.getElementById("selected").value="";document.getElementById("reservationForm").reset();await loadPublicInfo();
+  selectedNumbers.clear();updateBuyBar();document.getElementById("selected").value="";document.getElementById("reservationForm").reset();await loadPublicInfo();
  }catch(error){message.textContent=error.message}
  finally{button.disabled=!reservationsEnabled}
 });

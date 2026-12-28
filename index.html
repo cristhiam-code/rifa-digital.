@@ -190,6 +190,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 
 
 /* Panel administrativo: dashboard compacto, prioriza participantes en móvil */
+.admin-number-tools{margin:12px 0}.admin-number-tools-content{padding:0 14px 14px}.admin-number-tools summary .config-summary-copy{display:grid;gap:2px}.admin-number-tools summary small{color:var(--muted);font-size:12px;font-weight:500}
 .admin-dashboard-heading h3{margin:0;font-size:22px}.admin-dashboard-heading p{margin:3px 0 14px;color:var(--muted);font-size:13px}
 .admin-finance summary{display:none}
 .admin-finance{margin:0 0 14px;border:0;background:transparent;overflow:visible}
@@ -311,7 +312,7 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 <div class="admin-participant-list" id="adminParticipants"><p class="muted">Cargando participantes…</p></div>
 <button type="button" class="admin-participants-more" id="adminParticipantsMore" hidden></button>
 <p class="muted admin-table-hint">Los pagos se confirman únicamente después de verificar el ingreso.</p>
-</section><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div class="admin-grid-filter" id="adminGridFilter" role="group" aria-label="Filtrar números"><button type="button" data-filter="" aria-pressed="true">Todos</button><button type="button" data-filter="free" aria-pressed="false">Libres</button><button type="button" data-filter="pending" aria-pressed="false">Pendientes</button></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div>
+</section><details class="admin-accordion admin-number-tools"><summary><span class="config-summary-copy"><strong>Control de números y pagos</strong><small>Inventario, estados y consulta individual</small></span></summary><div class="admin-number-tools-content"><h4>Control de números y pagos</h4><p id="adminTicketSummary" class="muted">Cargando números…</p><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente</span><span><i class="dot paid"></i>Pagado · vendido</span></div><div class="admin-grid-filter" id="adminGridFilter" role="group" aria-label="Filtrar números"><button type="button" data-filter="" aria-pressed="true">Todos</button><button type="button" data-filter="free" aria-pressed="false">Libres</button><button type="button" data-filter="pending" aria-pressed="false">Pendientes</button></div><div id="adminTicketGrid" class="ticket-grid admin-ticket-grid" aria-label="Administrar pagos de los números"></div><div id="adminTicketDetail" class="admin-ticket-detail" aria-live="polite">Selecciona un número para consultar su participante y estado.</div></div></details>
 <details class="admin-accordion admin-tool"><summary>Consultar ganador</summary>
 <section class="admin-winner-lookup" aria-labelledby="adminWinnerTitle">
  <h4 id="adminWinnerTitle">Consultar ganador</h4>

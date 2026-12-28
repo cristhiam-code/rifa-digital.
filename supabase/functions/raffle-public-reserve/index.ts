@@ -34,7 +34,7 @@ Deno.serve(async(req:Request)=>{
   const fullName=typeof body.full_name==="string"?body.full_name.trim():"";
   const phone=typeof body.phone==="string"?body.phone.trim():"";
   const digits=phone.replace(/\D/g,"");
-  if(numbers.length<1||numbers.length>100||numbers.some(n=>!Number.isInteger(n)||n<0||n>99)||new Set(numbers).size!==numbers.length)return json({error:"invalid_ticket_numbers"},400,origin);
+  if(numbers.length<1||numbers.length>10||numbers.some(n=>!Number.isInteger(n)||n<0||n>99)||new Set(numbers).size!==numbers.length)return json({error:"invalid_ticket_numbers"},400,origin);
   if(fullName.length<2||fullName.length>120)return json({error:"invalid_full_name"},400,origin);
   if(digits.length<7||digits.length>15)return json({error:"invalid_phone"},400,origin);
   if(body.privacy_consent!==true)return json({error:"privacy_consent_required"},400,origin);

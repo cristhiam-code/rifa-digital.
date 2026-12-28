@@ -674,10 +674,13 @@ async function shareTicketBoard(raffle,tickets){
    if(visual.visibility==="available_only"&&state!=="available")continue;
    const colors=[visual.colors[state].background,visual.colors[state].text,visual.colors[state].border];
    const col=n%10,row=Math.floor(n/10),x=startX+col*(cellW+gap),y=startY+row*(cellH+gap);
+   ctx.save();
+   if(visual.visibility==="muted"&&state!=="available"){ctx.globalAlpha=.22;ctx.filter="saturate(25%)";}
    ctx.fillStyle=colors[0];ctx.fillRect(x,y,cellW,cellH);
    ctx.strokeStyle=colors[2];ctx.lineWidth=state==="available"?4:2;ctx.strokeRect(x,y,cellW,cellH);
    ctx.fillStyle=colors[1];ctx.font="800 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(n).padStart(2,"0"),x+cellW/2,y+cellH/2);
    ctx.font="bold 16px Arial";ctx.textAlign="right";ctx.textBaseline="top";ctx.fillText(state==="paid"?"✓":state==="reserved"?"◷":"",x+cellW-8,y+7);
+   ctx.restore();
   }
   ctx.textAlign="left";ctx.textBaseline="alphabetic";
   ctx.fillStyle="#f4f7fb";ctx.font="bold 24px Arial";ctx.fillText("Valor por número: "+formatCOP(raffle.ticket_price_cop),76,1370);

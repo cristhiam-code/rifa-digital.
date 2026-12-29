@@ -197,6 +197,20 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 button:active{transform:scale(.97);filter:brightness(1.2)}
 .toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;max-width:520px;margin:0 auto;padding:14px;border:1px solid var(--gold);border-radius:12px;background:#1b2a44;color:#fff;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
+/* Parche 7: hoja de compra, confirmación y ajustes */
+.admin-finance>summary::after,.admin-finance[open]>summary::after{content:none}
+#buyerCard[hidden]{display:none}
+#buyerClose{display:none}
+.consent{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
+.consent input{width:26px;height:26px}
+.done-dialog{width:min(420px,calc(100% - 32px));padding:20px;border:1px solid var(--gold);border-radius:16px;background:#111f31;color:var(--text)}
+.done-dialog::backdrop{background:#000b}
+.done-dialog button{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--gold);color:#172033;font:inherit;font-weight:800}
+@media(max-width:720px){
+#buyerCard:not(.open){display:none}
+#buyerCard.open{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:85vh;overflow:auto;margin:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--gold);border-radius:22px 22px 0 0;background:#111f31;box-shadow:0 -12px 40px #000c}
+#buyerClose{display:block}
+}
 </style>
 </head>
 <body>
@@ -212,7 +226,6 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
  </div>
  <div class="raffle-card-facts">
   <div class="fact"><small>Valor por número</small><b id="ticketPrice">$20.000 COP</b></div>
-  <div class="fact"><small>Números disponibles</small><b>00 al 99</b></div>
   <div class="fact"><small>Sorteo</small><b id="drawDateLong">16 de enero de 2027</b></div>
  </div>
  <div class="raffle-card-reference"><small>Referencia</small><b id="drawSource">Lotería de Boyacá</b></div>
@@ -225,8 +238,8 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
 </div>
 <p class="share-board-help">Genera una imagen con la disponibilidad consultada en este momento. Los estados pueden cambiar; confirma antes de separar un número.</p>
 </section>
-<section class="two-col" id="reservationSection" hidden>
-<div class="info"><h3>Tus datos</h3><p id="selectionSummary" class="muted"></p><p id="reservationHelp" class="sr-only">Completa tus datos para reservar los números seleccionados.</p><form id="reservationForm"><div class="form-grid"><div class="field full"><label for="name">Nombre</label><input id="name" name="full_name" placeholder="Tu nombre" autocomplete="name" minlength="2" maxlength="120" required disabled></div><div class="field full"><label for="phone">Celular</label><input id="phone" name="phone" type="tel" placeholder="Tu celular" autocomplete="tel" minlength="7" maxlength="20" required disabled></div><input id="selected" type="hidden" name="selected_numbers"></div><label class="consent"><input id="privacyConsent" type="checkbox" required disabled> Acepto el tratamiento de mis datos.</label><button class="disabled-btn" id="reserveButton" type="submit" disabled>Inscripciones cerradas temporalmente</button></form><p id="reservationMessage" role="status" aria-live="polite" class="muted"></p></div>
+<section class="two-col" id="reservationSection">
+<div class="info" id="buyerCard" hidden><button type="button" class="sheet-close" id="buyerClose">Cerrar</button><h3>Tus datos</h3><p id="selectionSummary" class="muted"></p><p id="reservationHelp" class="sr-only">Completa tus datos para reservar los números seleccionados.</p><form id="reservationForm"><div class="form-grid"><div class="field full"><label for="name">Nombre</label><input id="name" name="full_name" placeholder="Tu nombre" autocomplete="name" minlength="2" maxlength="120" required disabled></div><div class="field full"><label for="phone">Celular</label><input id="phone" name="phone" type="tel" placeholder="Tu celular" autocomplete="tel" minlength="7" maxlength="20" required disabled></div><input id="selected" type="hidden" name="selected_numbers"></div><label class="consent"><input id="privacyConsent" type="checkbox" required disabled> Acepto el tratamiento de mis datos.</label><button class="disabled-btn" id="reserveButton" type="submit" disabled>Inscripciones cerradas temporalmente</button></form><p id="reservationMessage" role="status" aria-live="polite" class="muted"></p></div>
 <div class="info"><h3>Organizador</h3><p><strong id="organizerName" style="color:var(--text)">Cristhiam Adrian Botero</strong></p><p>Contacto: <span id="organizerPhone">3112581564</span></p></div>
 </section>
 </main>
@@ -327,6 +340,7 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
 <footer>Rifa Digital · Los datos públicos se consultan desde el sistema. La modificación de la fecha requiere acceso administrativo. Las reservas y pagos se gestionan desde el panel administrativo. <button id="adminToggle" type="button" style="background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:inherit">Administración</button></footer>
 </div>
 <button type="button" class="buy-bar" id="buyBar" hidden></button>
+<dialog class="done-dialog" id="doneDialog" aria-labelledby="doneTitle"><h3 id="doneTitle">Reserva creada</h3><p id="doneText"></p><button type="button" id="doneClose">Entendido</button></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -398,20 +412,20 @@ function selectTicket(number){
  const numbers=[...selectedNumbers].sort((a,b)=>a-b);
  const numberLabel=numbers.map(n=>String(n).padStart(2,"0")).join(", ");
  document.getElementById("selected").value=numberLabel;
- document.getElementById("reservationSection").hidden=!numbers.length;
+ document.getElementById("buyerCard").hidden=!numbers.length;
+ if(!numbers.length)document.getElementById("buyerCard").classList.remove("open");
  document.getElementById("selectionSummary").textContent=numbers.length?"Números "+numberLabel+" · Total "+formatCOP(numbers.length*currentTicketPrice):"";
  document.getElementById("reserveButton").textContent=reservationsEnabled?"Reservar · "+formatCOP(numbers.length*currentTicketPrice):"Inscripciones cerradas temporalmente";
- document.getElementById("reservationMessage").textContent=numbers.length
-  ?"Números seleccionados: "+numberLabel+". Total: "+formatCOP(numbers.length*currentTicketPrice)+"."
-  :"No has seleccionado números.";
+ document.getElementById("reservationMessage").textContent="";
  const current=[...grid.querySelectorAll(".ticket")];
  current.forEach((button,n)=>{button.classList.toggle("selected",selectedNumbers.has(n));button.setAttribute("aria-pressed",selectedNumbers.has(n)?"true":"false")});
  updateBuyBar();
 }
-let formInView=false;
+let formInView=false,adminInView=false;
 function updateBuyBar(){
  const bar=document.getElementById("buyBar"),count=selectedNumbers.size;
- bar.hidden=!count||formInView;
+ const card=document.getElementById("buyerCard");
+ bar.hidden=!count||formInView||adminInView||card.classList.contains("open");
  bar.textContent="Continuar · "+count+(count===1?" número":" números")+" · "+formatCOP(count*currentTicketPrice);
 }
 function renderAdminTickets(tickets){
@@ -740,7 +754,7 @@ async function loadPublicInfo(){
   document.getElementById("privacyConsent").disabled=!reservationsEnabled;
   document.getElementById("reserveButton").disabled=!reservationsEnabled;
   document.getElementById("reserveButton").textContent=reservationsEnabled?"Reservar · "+formatCOP(currentTicketPrice*selectedNumbers.size):"Inscripciones cerradas temporalmente";
-  document.getElementById("reservationSection").hidden=!selectedNumbers.size;
+  document.getElementById("buyerCard").hidden=!selectedNumbers.size;
   const deadlinePassed=Date.now()>=new Date(r.draw_date+"T22:00:00-05:00").getTime();
   document.getElementById("reservationHelp").textContent=reservationsEnabled?"Selecciona un número disponible y registra tus datos. La reserva se mantiene hasta las 10:00 p. m. del día del sorteo.":deadlinePassed?"El plazo de ventas y pagos de esta rifa ya terminó.":"Las inscripciones están cerradas mientras se verifican los requisitos legales y se autoriza la apertura de ventas.";
   if(IS_PRODUCTION)document.getElementById("globalNotice").hidden=false;
@@ -757,7 +771,14 @@ async function loadPublicInfo(){
  }catch(error){msg.textContent="No fue posible cargar los datos actuales. Recarga la página más tarde.";console.error(error)}
 }
 const adminPanel=document.getElementById("adminPanel"), adminMessage=document.getElementById("adminMessage");
-document.getElementById("buyBar").addEventListener("click",()=>document.getElementById("reservationForm").scrollIntoView({behavior:"smooth",block:"center"}));
+document.getElementById("buyBar").addEventListener("click",()=>{
+ const card=document.getElementById("buyerCard");
+ if(matchMedia("(max-width:720px)").matches){card.classList.add("open");updateBuyBar()}else card.scrollIntoView({behavior:"smooth",block:"center"});
+});
+document.getElementById("buyerClose").addEventListener("click",()=>{document.getElementById("buyerCard").classList.remove("open");updateBuyBar()});
+document.getElementById("doneClose").addEventListener("click",()=>document.getElementById("doneDialog").close());
+function showReservationDone(text){document.getElementById("doneText").textContent=text;document.getElementById("doneDialog").showModal()}
+if("IntersectionObserver" in window)new IntersectionObserver(entries=>{adminInView=entries[0].isIntersecting;updateBuyBar()}).observe(document.getElementById("adminPanel"));
 if("IntersectionObserver" in window)new IntersectionObserver(entries=>{formInView=entries[0].isIntersecting;updateBuyBar()}).observe(document.getElementById("reservationForm"));
 const adminNav=document.getElementById("adminNav"),adminEditorPane=adminNav.parentElement,adminDetail=document.getElementById("adminTicketDetail");
 let pane="";
@@ -804,7 +825,7 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
   const expiry=new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date(result.reservation_expires_at));
   const label=(result.numbers||numbers).map(n=>String(n).padStart(2,"0")).join(", ");
   message.textContent=IS_PRODUCTION?"¡Reserva creada! Números: "+label+". Total: "+formatCOP(result.total_amount_cop)+". Paga antes del "+expiry+" por Nequi. Tu compra se confirmará cuando el administrador verifique el ingreso.":"Compra de prueba creada. Números: "+label+". Total simulado: "+formatCOP(result.total_amount_cop)+". No realices ninguna transferencia.";
-  selectedNumbers.clear();updateBuyBar();document.getElementById("selected").value="";document.getElementById("reservationSection").hidden=true;document.getElementById("reservationForm").reset();await loadPublicInfo();
+  selectedNumbers.clear();updateBuyBar();document.getElementById("selected").value="";document.getElementById("buyerCard").hidden=true;document.getElementById("buyerCard").classList.remove("open");showReservationDone(message.textContent);document.getElementById("reservationForm").reset();await loadPublicInfo();
  }catch(error){message.textContent=error.message}
  finally{button.disabled=!reservationsEnabled}
 });

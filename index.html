@@ -658,7 +658,7 @@ function buildPaymentReminderUrl(participant){
  if(!phone||!numbers.length||!Number.isSafeInteger(amount)||amount<1)return null;
  const name=String(participant?.full_name||"").trim(),greeting=name?"¡Hola, "+name+"!":"¡Hola!";
  const label=numbers.map(n=>String(n).padStart(2,"0")).join(", ");
- const message=greeting+" Te recuerdo que tienes reservados los números "+label+". El total es "+formatCOP(amount)+". Puedes realizar el pago por Nequi. Envíame el comprobante para verificar el ingreso y confirmar todos los números. ¡Muchas gracias!";
+ const message=greeting+" Te recuerdo que tienes reservados los números "+label+". El total es "+formatCOP(amount)+". Puedes pagar por Nequi al número 3112581564 o con la llave @3112581564. Envíame el comprobante para verificar el ingreso y confirmar todos los números. ¡Muchas gracias!";
  return "https://wa.me/"+phone+"?text="+encodeURIComponent(message);
 }
 function openPaymentReminder(orderId){
@@ -824,7 +824,7 @@ document.getElementById("reservationForm").addEventListener("submit",async(event
   if(!response.ok){if(result.error==="tickets_unavailable")throw new Error("Uno o varios números ya no están disponibles. No se reservó ninguno; actualiza e inténtalo de nuevo.");if(result.error==="reservations_not_open")throw new Error("Las inscripciones están cerradas.");throw new Error("No se pudo completar la compra. No se reservó ningún número.");}
   const expiry=new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeStyle:"short",timeZone:"America/Bogota"}).format(new Date(result.reservation_expires_at));
   const label=(result.numbers||numbers).map(n=>String(n).padStart(2,"0")).join(", ");
-  message.textContent=IS_PRODUCTION?"¡Reserva creada! Números: "+label+". Total: "+formatCOP(result.total_amount_cop)+". Paga antes del "+expiry+" por Nequi. Tu compra se confirmará cuando el administrador verifique el ingreso.":"Compra de prueba creada. Números: "+label+". Total simulado: "+formatCOP(result.total_amount_cop)+". No realices ninguna transferencia.";
+  message.textContent=IS_PRODUCTION?"¡Reserva creada! Números: "+label+". Total: "+formatCOP(result.total_amount_cop)+". Paga antes del "+expiry+" por Nequi al número 3112581564 o con la llave @3112581564. Tu compra se confirmará cuando el administrador verifique el ingreso.":"Compra de prueba creada. Números: "+label+". Total simulado: "+formatCOP(result.total_amount_cop)+". No realices ninguna transferencia.";
   selectedNumbers.clear();updateBuyBar();document.getElementById("selected").value="";document.getElementById("buyerCard").hidden=true;document.getElementById("buyerCard").classList.remove("open");showReservationDone(message.textContent);document.getElementById("reservationForm").reset();await loadPublicInfo();
  }catch(error){message.textContent=error.message}
  finally{button.disabled=!reservationsEnabled}

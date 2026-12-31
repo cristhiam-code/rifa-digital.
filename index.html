@@ -297,6 +297,7 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
 </details>
 
 <section class="admin-participants">
+<p id="adminHistoryNotice" class="muted" hidden></p>
 <div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
 <div class="admin-participant-tools">
 <input id="adminParticipantSearch" type="search" placeholder="Buscar nombre, teléfono o número…" aria-label="Buscar participantes">
@@ -415,6 +416,7 @@ let currentTicketPrice=20000;
 let currentRaffleSettings=null;
 let selectedNumbers=new Set();
 let adminParticipantsByNumber=new Map();
+let adminSelectedEdition={id:null,status:"active",name:"Edición activa"};
 function renderTickets(tickets){
  grid.innerHTML="";
  const byNumber=new Map((tickets||[]).map(t=>[Number(t.number),t.status]));
@@ -491,7 +493,7 @@ function showAdminTicketDetails(number,status){
   const phone=document.createElement("p");phone.textContent="Teléfono: "+(p.phone||"No registrado");target.append(phone);
   const amount=document.createElement("p");amount.textContent="Total de la compra: "+formatCOP(total);target.append(amount);
   const detail=document.createElement("small");detail.className="muted";detail.textContent=p.status==="paid"?"Pago confirmado: "+(p.paid_at?new Date(p.paid_at).toLocaleString("es-CO"):"sin fecha registrada"):p.expired?"La reserva venció.":"Reserva hasta: "+(p.expires_at?new Date(p.expires_at).toLocaleString("es-CO"):"sin fecha registrada");target.append(detail);
-  if(group.length&&group.every(x=>x.status==="reserved")&&!group.some(x=>x.expired)){
+  if(adminSelectedEdition.status==="active"&&group.length&&group.every(x=>x.status==="reserved")&&!group.some(x=>x.expired)){
    const reminder=document.createElement("button");reminder.type="button";reminder.className="disabled-btn";reminder.style.marginTop="12px";reminder.style.background="#16845b";reminder.style.color="#fff";reminder.style.cursor="pointer";reminder.textContent="Recordar pago por WhatsApp";reminder.addEventListener("click",()=>openPaymentReminder(p.order_id));target.append(reminder);
    const action=document.createElement("button");action.type="button";action.className="disabled-btn";action.style.marginTop="8px";action.style.background="#c99a45";action.style.color="#172033";action.style.cursor="pointer";action.textContent="Confirmar pago recibido";action.addEventListener("click",()=>markOrderPaid(p.order_id,action));target.append(action);
    const release=document.createElement("button");release.type="button";release.className="disabled-btn";release.style.marginTop="8px";release.style.background="#8b2f3c";release.style.color="#fff";release.style.cursor="pointer";release.textContent="Liberar reserva";release.addEventListener("click",()=>releaseOrder(p.order_id,release));target.append(release);
@@ -587,18 +589,23 @@ function renderAdminFinancialControl(){
  const balance=document.getElementById("financeAfterPrize");if(balance)balance.style.color=afterPrize<=0?"var(--green)":"var(--gold)";
 }
 
-async function loadAdminParticipants(){
+async function loadAdminParticipants(editionId=null){
  const target=document.getElementById("adminParticipants");
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){target.innerHTML='<tr><td colspan="5">Inicia sesión para consultar participantes.</td></tr>';return false}
  try{
-  const response=await fetch(ADMIN_LIST_URL,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}});
+  const response=await fetch(ADMIN_LIST_URL+(editionId?"?edition_id="+encodeURIComponent(editionId):""),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo consultar.");
   adminParticipantsByNumber=new Map();
+  adminSelectedEdition=data.edition||{id:null,status:"active",name:"Edición activa"};
   for(const p of (data.participants||[])){adminParticipantsByNumber.set(Number(p.number),p)}
-  document.getElementById("adminParticipantCount").textContent=(data.participants?.length||0)+" números · "+new Set((data.participants||[]).map(p=>p.order_id||p.number)).size+" compras";
+  const purchases=new Set((data.participants||[]).map(p=>p.order_id||p.number)).size;
+  document.getElementById("adminParticipantCount").textContent=adminSelectedEdition.name+" · "+(adminSelectedEdition.status==="closed"?"HISTORIAL DE SOLO LECTURA":"EDICIÓN ACTIVA")+" · "+(data.participants?.length||0)+" números con participante · "+purchases+" compras";
+  const historyNote=document.getElementById("adminHistoryNotice");
+  if(historyNote){historyNote.hidden=adminSelectedEdition.status!=="closed";historyNote.textContent="Consulta histórica: los pagos, reservas y participantes se muestran sin permitir modificaciones."}
   renderAdminParticipantTable();
-  renderAdminFinancialControl();
+  if(adminSelectedEdition.status==="active")renderAdminFinancialControl();
+  renderAdminTickets(data.tickets||[]);
  }catch(error){target.innerHTML="";const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No fue posible cargar los participantes: "+error.message;tr.append(td);target.append(tr)}
 }
 
@@ -818,6 +825,11 @@ async function loadAdminEditions(){
    const title=document.createElement("strong");title.textContent=edition.name+" · Edición "+edition.edition_number;
    const detail=document.createElement("p");detail.className="muted";detail.textContent=edition.status+" · Sorteo "+dateLong(edition.draw_date)+" · "+formatCOP(edition.ticket_price_cop)+" por número";
    card.append(title,detail);
+   if(edition.status==="active"||edition.status==="closed"){
+    const historyButton=document.createElement("button");historyButton.type="button";historyButton.textContent=edition.status==="active"?"Ver participantes actuales":"Ver historial";historyButton.style.cssText="margin:6px 8px 0 0;padding:9px 12px;border:1px solid #49617e;border-radius:9px;background:#172438;color:#f4f7fb;font:inherit;font-weight:700;cursor:pointer";
+    historyButton.addEventListener("click",async()=>{await loadAdminParticipants(edition.id);document.querySelector(".admin-participants")?.scrollIntoView({behavior:"smooth",block:"start"});});
+    card.append(historyButton);
+   }
    if(edition.status==="draft"){
     const button=document.createElement("button");button.type="button";button.textContent="Activar edición";button.addEventListener("click",()=>changeEdition("activate",edition.id));card.append(button);
    }else if(edition.status==="active"){

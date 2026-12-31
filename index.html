@@ -254,7 +254,7 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
 </div>
 <div id="passwordSetupPanel" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="muted">Usa el código de configuración de un solo uso que te entregó el administrador del sistema. No lo compartas.</p><div class="field"><label for="adminSetupToken">Código de configuración</label><input id="adminSetupToken" type="password" autocomplete="off" placeholder="Código de un solo uso"></div><div class="field" style="margin-top:10px"><label for="newAdminPassword">Nueva contraseña (mínimo 12 caracteres)</label><input id="newAdminPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Crea tu contraseña"></div><button class="disabled-btn" id="saveAdminPassword" type="button" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Guardar contraseña e ingresar</button></div>
 <div id="adminEditor" hidden>
-<nav class="admin-nav" id="adminNav" aria-label="Secciones del panel"><button type="button" data-go="finanzas">Finanzas</button><button type="button" data-go="participantes">Participantes</button><button type="button" data-go="numeros">Números</button><button type="button" data-go="ajustes">Ajustes</button></nav>
+<nav class="admin-nav" id="adminNav" aria-label="Secciones del panel"><button type="button" data-go="finanzas">Finanzas</button><button type="button" data-go="participantes">Participantes</button><button type="button" data-go="numeros">Números</button><button type="button" data-go="ajustes">Ajustes</button><button type="button" data-go="ediciones">Ediciones</button></nav>
 <details class="admin-accordion admin-finance">
  <summary><span class="config-summary-copy"><strong>Finanzas</strong><small>Solo pagos confirmados</small></span><span class="admin-finance-chevron" aria-hidden="true"></span></summary>
  <div class="admin-finance-content">
@@ -277,6 +277,24 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
  </div>
 </details>
 
+
+<details class="admin-accordion admin-editions">
+ <summary><span class="config-summary-copy"><strong>Ediciones</strong><small>Crear, activar y cerrar sorteos independientes</small></span></summary>
+ <div class="config-content">
+  <p class="muted">Cada edición tendrá sus propios 100 números, participantes, pagos y resultado. Solo puede existir una edición activa.</p>
+  <div id="adminEditionsList" class="admin-participants"><p class="muted">Cargando ediciones…</p></div>
+  <h4>Nueva edición</h4>
+  <div class="form-grid">
+   <div class="field"><label for="editionName">Nombre</label><input id="editionName" maxlength="120" placeholder="Edición 2"></div>
+   <div class="field"><label for="editionTicketPrice">Precio por número (COP)</label><input id="editionTicketPrice" type="number" min="1" step="1000" value="20000"></div>
+   <div class="field"><label for="editionPrizeAmount">Premio (COP)</label><input id="editionPrizeAmount" type="number" min="1" step="1000" value="1000000"></div>
+   <div class="field"><label for="editionDrawDate">Fecha del sorteo</label><input id="editionDrawDate" type="date"></div>
+   <div class="field"><label for="editionDrawSource">Lotería o método</label><input id="editionDrawSource" maxlength="120" placeholder="Lotería de Boyacá"></div>
+  </div>
+  <button type="button" id="createEditionButton" class="disabled-btn" style="margin-top:12px;background:#c99a45;color:#172033;cursor:pointer">Crear edición en borrador</button>
+  <p id="adminEditionsMessage" class="muted" role="status" aria-live="polite"></p>
+ </div>
+</details>
 
 <section class="admin-participants">
 <div class="admin-participants-head"><div><h4>Participantes y reservas</h4><p class="muted" id="adminParticipantCount">Cargando registros…</p></div></div>
@@ -375,6 +393,7 @@ const ADMIN_MARK_PAID_URL=SUPABASE_URL+"/functions/v1/raffle-admin-mark-paid";
 const ADMIN_LIST_URL=SUPABASE_URL+"/functions/v1/raffle-admin-list";
 const ADMIN_PUBLISH_WINNER_URL=SUPABASE_URL+"/functions/v1/raffle-admin-publish-winner";
 const ADMIN_SETUP_URL=SUPABASE_URL+"/functions/v1/raffle-admin-password-setup";
+const ADMIN_EDITIONS_URL=SUPABASE_URL+"/functions/v1/raffle-admin-editions";
 const ADMIN_EMAIL="cristhiam.code@gmail.com";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const grid=document.getElementById("tickets");
@@ -776,6 +795,7 @@ for(const el of [...adminEditorPane.children]){
  if(el.matches(".admin-finance"))pane="finanzas";
  else if(el.matches(".admin-participants"))pane="participantes";
  else if(el.matches("h4"))pane="numeros";
+ else if(el.matches(".admin-editions"))pane="ediciones";
  else if(el.matches(".admin-tool,.admin-config"))pane="ajustes";
  if(pane&&el!==adminDetail&&el.id!=="adminMessage")el.dataset.pane=pane;
 }
@@ -786,7 +806,42 @@ function showPane(name){
  const target=adminEditorPane.querySelector('details[data-pane="'+name+'"]');if(target&&name==="finanzas")target.open=true;
 }
 adminNav.addEventListener("click",event=>{const chosen=event.target.closest("button");if(!chosen)return;showPane(chosen.dataset.go);adminNav.scrollIntoView({block:"start"})});
+async function loadAdminEditions(){
+ const target=document.getElementById("adminEditionsList"),message=document.getElementById("adminEditionsMessage");
+ const {data:{session}}=await supabaseClient.auth.getSession();if(!session){target.textContent="Inicia sesión para consultar las ediciones.";return}
+ try{
+  const response=await fetch(ADMIN_EDITIONS_URL,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudieron consultar las ediciones.");
+  target.innerHTML="";
+  for(const edition of data.editions||[]){
+   const card=document.createElement("div");card.style.cssText="padding:12px;border-bottom:1px solid var(--line)";
+   const title=document.createElement("strong");title.textContent=edition.name+" · Edición "+edition.edition_number;
+   const detail=document.createElement("p");detail.className="muted";detail.textContent=edition.status+" · Sorteo "+dateLong(edition.draw_date)+" · "+formatCOP(edition.ticket_price_cop)+" por número";
+   card.append(title,detail);
+   if(edition.status==="draft"){
+    const button=document.createElement("button");button.type="button";button.textContent="Activar edición";button.addEventListener("click",()=>changeEdition("activate",edition.id));card.append(button);
+   }else if(edition.status==="active"){
+    const button=document.createElement("button");button.type="button";button.textContent="Cerrar edición";button.addEventListener("click",()=>changeEdition("close",edition.id));card.append(button);
+   }
+   target.append(card);
+  }
+  if(!data.editions?.length)target.textContent="No hay ediciones registradas.";
+ }catch(error){message.textContent=error.message}
+}
+async function changeEdition(action,editionId){
+ const ok=await showConfirmDialog({title:action==="activate"?"Activar edición":"Cerrar edición",message:action==="activate"?"La edición pasará a ser la única activa.":"Se cerrarán las ventas y no se podrán realizar nuevas operaciones en esta edición.",confirmText:action==="activate"?"Activar":"Cerrar"});if(!ok)return;
+ const {data:{session}}=await supabaseClient.auth.getSession();if(!session)return;
+ const message=document.getElementById("adminEditionsMessage");
+ try{const response=await fetch(ADMIN_EDITIONS_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action,edition_id:editionId})});const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo actualizar la edición.");message.textContent="Edición actualizada.";await loadAdminEditions();await loadPublicInfo()}catch(error){message.textContent=error.message}
+}
+document.getElementById("createEditionButton").addEventListener("click",async()=>{
+ const message=document.getElementById("adminEditionsMessage"),{data:{session}}=await supabaseClient.auth.getSession();if(!session)return;
+ const payload={action:"create",name:document.getElementById("editionName").value,ticket_price_cop:Number(document.getElementById("editionTicketPrice").value),prize_amount_cop:Number(document.getElementById("editionPrizeAmount").value),draw_date:document.getElementById("editionDrawDate").value,draw_source:document.getElementById("editionDrawSource").value};
+ try{const response=await fetch(ADMIN_EDITIONS_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo crear la edición.");message.textContent="Borrador creado con inventario independiente 00–99.";await loadAdminEditions()}catch(error){message.textContent=error.message}
+});
+
 showPane("finanzas");
+loadAdminEditions();
 const toast=document.getElementById("toast");let toastTimer;
 for(const id of ["adminMessage","shareBoardStatus","reservationMessage"]){
  const source=document.getElementById(id);if(!source)continue;

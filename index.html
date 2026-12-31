@@ -211,6 +211,8 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
 #buyerCard.open{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:85vh;overflow:auto;margin:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--gold);border-radius:22px 22px 0 0;background:#111f31;box-shadow:0 -12px 40px #000c}
 #buyerClose{display:block}
 }
+
+.public-winner{position:relative;overflow:hidden;margin:18px 0;padding:28px 18px;text-align:center;border:1px solid #9b793d;border-radius:22px;background:radial-gradient(circle at 50% 0,#594522 0,transparent 55%),#111c2c}.public-winner[hidden]{display:none}.public-winner h2{font-size:clamp(28px,6vw,42px);margin:5px}.winner-number{display:inline-grid;place-items:center;min-width:132px;min-height:110px;margin:14px;padding:8px 20px;border:2px solid var(--gold);border-radius:22px;background:#0b1220;color:var(--gold);font-size:clamp(54px,12vw,82px);font-weight:950;animation:winner-pop .65s ease-out both}.winner-name{font-size:20px;font-weight:850}.winner-confetti{pointer-events:none;position:absolute;inset:0;background-image:radial-gradient(circle,#f5c66b 2px,transparent 3px),radial-gradient(circle,#8ebaff 2px,transparent 3px),radial-gradient(circle,#5bd6a0 2px,transparent 3px);background-size:67px 83px,91px 71px,113px 97px;animation:confetti-fall 3s ease-out 2 both}@keyframes winner-pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes confetti-fall{0%{transform:translateY(-70px);opacity:0}100%{transform:translateY(110px);opacity:0}}
 </style>
 </head>
 <body>
@@ -231,6 +233,7 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
  <div class="raffle-card-reference"><small>Referencia</small><b id="drawSource">Lotería de Boyacá</b></div>
 </div>
 </section>
+<section id="publicWinner" class="public-winner" hidden aria-live="polite"><p class="eyebrow">Resultado oficial confirmado</p><h2>¡Tenemos ganador!</h2><div class="winner-number" id="publicWinnerNumber">00</div><p class="winner-name" id="publicWinnerName"></p><p id="publicWinnerPrize"></p><small id="publicWinnerSource"></small><div class="winner-confetti" aria-hidden="true"></div></section>
 <section><div class="section-head"><div><h2>Elige tu número</h2><p id="inventoryMessage">Consultando disponibilidad de números…</p></div><div class="legend"><span><i class="dot"></i>Disponible</span><span><i class="dot reserved"></i>Reservado · pendiente de pago</span><span><i class="dot paid"></i>Pagado · vendido</span></div></div><div class="ticket-grid" id="tickets" aria-label="Números de la rifa"></div>
 <div class="share-board-actions">
  <button class="share-board-button" id="shareBoardButton" type="button">Compartir cartón</button>
@@ -370,6 +373,7 @@ const ADMIN_UPDATE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-settings";
 const ADMIN_RELEASE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-release";
 const ADMIN_MARK_PAID_URL=SUPABASE_URL+"/functions/v1/raffle-admin-mark-paid";
 const ADMIN_LIST_URL=SUPABASE_URL+"/functions/v1/raffle-admin-list";
+const ADMIN_PUBLISH_WINNER_URL=SUPABASE_URL+"/functions/v1/raffle-admin-publish-winner";
 const ADMIN_SETUP_URL=SUPABASE_URL+"/functions/v1/raffle-admin-password-setup";
 const ADMIN_EMAIL="cristhiam.code@gmail.com";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -512,38 +516,21 @@ function renderAdminParticipantTable(){
   target.append(tr);
  }
 }
-function lookupWinner(){
- const input=document.getElementById("adminWinnerNumber");
- const result=document.getElementById("adminWinnerResult");
- const raw=input.value.trim();
- result.className="admin-winner-result";
- result.textContent="";
- if(!/^\d{2}$/.test(raw)){
-  result.textContent="Ingresa exactamente dos cifras, entre 00 y 99.";
-  input.focus();
-  return;
- }
- const number=Number(raw);
- const participant=adminParticipantsByNumber.get(number);
- if(!participant){
-  result.textContent="Número "+raw+": no registra una venta ni un participante.";
-  return;
- }
- if(participant.status==="paid"){
-  result.classList.add("is-paid");
-  const badge=document.createElement("strong");badge.textContent="¡Número ganador vendido y pagado!";
-  const numberLine=document.createElement("p");numberLine.textContent="Número: "+raw;
-  const name=document.createElement("p");name.textContent="Participante: "+(participant.full_name||"Sin nombre registrado");
-  const payment=document.createElement("p");payment.textContent="Estado del pago: Confirmado";
-  result.append(badge,numberLine,name,payment);
-  return;
- }
- result.classList.add("is-pending");
- const heading=document.createElement("strong");
- heading.textContent=participant.expired?"Número "+raw+": reserva vencida":"Número "+raw+": pago pendiente";
- const detail=document.createElement("p");
- detail.textContent="Participante: "+(participant.full_name||"Sin nombre registrado")+". No se puede confirmar un ganador porque el pago no está confirmado.";
- result.append(heading,detail);
+async function lookupWinner(){
+ const input=document.getElementById("adminWinnerNumber"),result=document.getElementById("adminWinnerResult"),raw=input.value.trim();result.className="admin-winner-result";result.textContent="Verificando información actualizada…";
+ if(!/^\\d{2}$/.test(raw)){result.textContent="Ingresa exactamente dos cifras, entre 00 y 99.";input.focus();return}
+ try{await loadAdminParticipants();const p=adminParticipantsByNumber.get(Number(raw));result.textContent="";
+ if(!p){result.textContent="Número "+raw+": no registra un participante.";return}
+ if(p.status==="paid"&&p.payment_status==="confirmed"&&p.confirmed_at){result.classList.add("is-paid");const title=document.createElement("strong");title.textContent="Número vendido y pago confirmado";const name=document.createElement("p");name.textContent="Participante: "+(p.full_name||"Sin nombre");const button=document.createElement("button");button.type="button";button.className="share-board-button";button.textContent="Publicar ganador";button.addEventListener("click",()=>publishWinner(raw,button));result.append(title,name,button);return}
+ result.classList.add("is-pending");result.textContent=p.expired?"Reserva vencida: no se puede proclamar ganador.":"Pago pendiente: no se puede proclamar ganador.";
+ }catch(error){result.textContent="No se pudo verificar: "+error.message}
+}
+async function publishWinner(raw,button){
+ if(!(await showConfirmDialog({title:"Publicar ganador",message:"Confirma que verificaste el resultado oficial de la lotería y el pago recibido para el número "+raw+". Se mostrará públicamente el nombre del participante.",confirmText:"Sí, publicar"})))return;
+ const {data:{session}}=await supabaseClient.auth.getSession();if(!session){showAdminMessage("La sesión expiró.");return}
+ button.disabled=true;
+ try{const response=await fetch(ADMIN_PUBLISH_WINNER_URL,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({official_result:raw})});const out=await response.json();if(!response.ok)throw new Error(out.error||"No se pudo publicar.");showAdminMessage("Ganador publicado.");await loadPublicInfo()}
+ catch(error){showAdminMessage("No se publicó: "+error.message);button.disabled=false}
 }
 document.getElementById("adminWinnerSearch").addEventListener("click",lookupWinner);
 document.getElementById("adminWinnerNumber").addEventListener("input",event=>{
@@ -738,6 +725,7 @@ document.getElementById("shareBoardButton").addEventListener("click",async()=>{
  }catch(error){status.textContent=error.message;}
 });
 
+function renderPublicWinner(winner,prize){const box=document.getElementById("publicWinner");if(!winner){box.hidden=true;return}document.getElementById("publicWinnerNumber").textContent=String(winner.number).padStart(2,"0");document.getElementById("publicWinnerName").textContent=winner.full_name||"Ganador confirmado";document.getElementById("publicWinnerPrize").textContent="Premio: "+formatCOP(prize);document.getElementById("publicWinnerSource").textContent=winner.draw_source+" · "+new Date(winner.published_at).toLocaleDateString("es-CO");box.hidden=false;}
 async function loadPublicInfo(){
  const msg=document.getElementById("inventoryMessage");
  try{

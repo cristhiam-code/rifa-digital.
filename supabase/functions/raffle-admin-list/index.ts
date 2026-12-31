@@ -21,7 +21,8 @@ Deno.serve(async(req:Request)=>{
  const now=Date.now(),deadline=new Date(`${edition.draw_date}T22:00:00-05:00`),deadlineIso=deadline.toISOString();
  const participants=(data||[]).flatMap((ticket:any)=>{
   if(!ticket.participant)return [];
-  return [{number:ticket.number,status:ticket.status,participant_id:ticket.participant.id,order_id:ticket.participant.order_id,full_name:ticket.participant.full_name,phone:ticket.participant.phone,reserved_at:ticket.reserved_at,expires_at:ticket.status==="reserved"?deadlineIso:ticket.expires_at,paid_at:ticket.paid_at,expired:ticket.status==="reserved"&&now>=deadline.getTime(),payment_status:ticket.payment?.status??"pending",amount_cop:ticket.payment?.amount_cop??20000,confirmed_at:ticket.payment?.confirmed_at??null}];
+  const payment=Array.isArray(ticket.payment)?ticket.payment[0]:ticket.payment;
+  return [{number:ticket.number,status:ticket.status,participant_id:ticket.participant.id,order_id:ticket.participant.order_id,full_name:ticket.participant.full_name,phone:ticket.participant.phone,reserved_at:ticket.reserved_at,expires_at:ticket.status==="reserved"?deadlineIso:ticket.expires_at,paid_at:ticket.paid_at,expired:ticket.status==="reserved"&&now>=deadline.getTime(),payment_status:payment?.status??"pending",amount_cop:payment?.amount_cop??20000,confirmed_at:payment?.confirmed_at??null}];
  });
  return json({edition:{id:edition.id,number:edition.edition_number,name:edition.name},participants},200,origin);
 });

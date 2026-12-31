@@ -30,15 +30,10 @@ Deno.serve(async(req:Request)=>{
   const price=body.ticket_price_cop,prize=body.prize_amount_cop,date=body.draw_date,source=typeof body.draw_source==="string"?body.draw_source.trim():"";
   if(name.length<2||name.length>120||!Number.isSafeInteger(price)||price<1||!Number.isSafeInteger(prize)||prize<1||typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!source||source.length>120)return json({error:"invalid_edition_data"},400,origin);
   const parsed=new Date(date+"T00:00:00Z");if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return json({error:"invalid_draw_date"},400,origin);
-  const {data:base,error:baseError}=await admin.from("raffle_editions").select("organizer_name,organizer_phone,appearance_settings").order("edition_number",{ascending:false}).limit(1).single();
-  if(baseError||!base)return json({error:"active_edition_unavailable"},503,origin);
-  const {data:last,error:lastError}=await admin.from("raffle_editions").select("edition_number").order("edition_number",{ascending:false}).limit(1).single();
-  if(lastError||!last)return json({error:"edition_sequence_unavailable"},503,origin);
-  const {data:edition,error}=await admin.from("raffle_editions").insert({edition_number:last.edition_number+1,name,status:"draft",organizer_name:base.organizer_name,organizer_phone:base.organizer_phone,prize_amount_cop:prize,ticket_price_cop:price,draw_date:date,draw_source:source,legal_status:"pending",sales_enabled:false,appearance_settings:base.appearance_settings}).select().single();
-  if(error||!edition)return json({error:"edition_create_failed"},503,origin);
-  const tickets=Array.from({length:100},(_,number)=>({edition_id:edition.id,number,status:"available"}));
-  const {error:ticketError}=await admin.from("raffle_tickets").insert(tickets);
-  if(ticketError){await admin.from("raffle_editions").delete().eq("id",edition.id);return json({error:"edition_inventory_create_failed"},503,origin)}
+  const {data:edition,error}=await admin.rpc("admin_create_raffle_edition",{
+   p_name:name,p_ticket_price_cop:price,p_prize_amount_cop:prize,p_draw_date:date,p_draw_source:source
+  });
+  if(error||!edition){console.error("atomic edition creation failed",error);return json({error:"edition_create_failed"},503,origin)}
   return json({edition},201,origin);
  }
  if(action==="activate"||action==="close"){

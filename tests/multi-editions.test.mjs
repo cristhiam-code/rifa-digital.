@@ -12,6 +12,8 @@ const createEdge = await read("supabase/functions/raffle-admin-editions/index.ts
 const winnerEdge = await read("supabase/functions/raffle-admin-publish-winner/index.ts");
 const publicInfo = await read("supabase/functions/raffle-public-info/index.ts");
 const reserveEdge = await read("supabase/functions/raffle-public-reserve/index.ts");
+const adminList = await read("supabase/functions/raffle-admin-list/index.ts");
+const html = await read("index.html");
 
 test("la migración conserva la rifa existente como Edición 1 y asigna sus registros", () => {
   assert.match(migration, /'Edición 1'/);
@@ -71,4 +73,15 @@ test("RPC de pago y publicación califican columnas ambiguas de sus RETURNS TABL
   assert.match(winnerFix, /where rp\.edition_id = p_edition_id and rp\.id = v_ticket\.participant_id/);
   assert.match(paidFix, /revoke all on function public\.admin_mark_order_paid/);
   assert.match(winnerFix, /revoke all on function public\.admin_publish_raffle_winner/);
+});
+
+test("el panel puede consultar participantes y pagos de una edición cerrada en modo lectura", () => {
+  assert.match(adminList, /searchParams\.get\("edition_id"\)/);
+  assert.match(adminList, /requestedEditionId\?editionQuery\.eq\("id",requestedEditionId\):editionQuery\.eq\("status","active"\)/);
+  assert.match(adminList, /status:edition\.status/);
+  assert.match(adminList, /winner:winner\|\|null/);
+  assert.match(html, /Ver historial/);
+  assert.match(html, /loadAdminParticipants\(edition\.id\)/);
+  assert.match(html, /adminSelectedEdition\.status==="closed"/);
+  assert.match(html, /adminSelectedEdition\.status==="active"&&group\.length/);
 });

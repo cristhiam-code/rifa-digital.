@@ -6,6 +6,8 @@ const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 const migration = await read("supabase/migrations/20261231110000_introduce_raffle_editions.sql");
 const operations = await read("supabase/migrations/20261231120000_scope_raffle_operations_to_edition.sql");
 const atomic = await read("supabase/migrations/20261231130000_make_edition_creation_and_winner_publication_atomic.sql");
+const paidFix = await read("supabase/migrations/20261231150000_fix_paid_order_rpc_ambiguity.sql");
+const winnerFix = await read("supabase/migrations/20261231160000_fix_winner_publication_rpc_ambiguity.sql");
 const createEdge = await read("supabase/functions/raffle-admin-editions/index.ts");
 const winnerEdge = await read("supabase/functions/raffle-admin-publish-winner/index.ts");
 const publicInfo = await read("supabase/functions/raffle-public-info/index.ts");
@@ -61,4 +63,11 @@ test("la página pública y las reservas consultan únicamente la edición activ
   assert.match(publicInfo, /eq\\("status","active"\\)/);
   assert.match(publicInfo, /eq\\("edition_id",edition\\.id\\)/);
   assert.match(reserveEdge, /eq\\("status","active"\\)/);
+});
+
+test("RPC de pago y publicación califican columnas ambiguas de sus RETURNS TABLE", () => {
+  assert.match(paidFix, /where rp\.order_id = p_order_id/);
+  assert.match(winnerFix, /where rp\.edition_id = p_edition_id and rp\.id = v_ticket\.participant_id/);
+  assert.match(paidFix, /revoke all on function public\.admin_mark_order_paid/);
+  assert.match(winnerFix, /revoke all on function public\.admin_publish_raffle_winner/);
 });

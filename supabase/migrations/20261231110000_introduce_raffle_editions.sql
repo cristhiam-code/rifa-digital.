@@ -107,6 +107,8 @@ alter table public.raffle_winner
   foreign key (edition_id) references public.raffle_editions(id) on delete restrict;
 
 -- Ticket numbers become unique within an edition, not globally.
+alter table public.raffle_winner
+  drop constraint if exists raffle_winner_ticket_number_fkey;
 alter table public.raffle_ticket_payments
   drop constraint if exists raffle_ticket_payments_ticket_number_fkey;
 alter table public.raffle_ticket_payments

@@ -48,8 +48,9 @@ Deno.serve(async (req: Request) => {
     .eq("edition_id", edition.id).eq("number", number).maybeSingle();
   if (ticketError) return json({ error: "winner_verification_failed" }, 503, origin);
 
+  const payment = Array.isArray(ticket?.payment) ? ticket.payment[0] : ticket?.payment;
   const paidWinner = ticket && ticket.participant_id && ticket.status === "paid" &&
-    ticket.payment?.status === "confirmed" && ticket.payment?.confirmed_at && ticket.paid_at;
+    payment?.status === "confirmed" && payment?.confirmed_at && ticket.paid_at;
   const winnerRow = {
     singleton: true,
     edition_id: edition.id,

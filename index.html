@@ -602,7 +602,16 @@ async function loadAdminParticipants(editionId=null){
   const purchases=new Set((data.participants||[]).map(p=>p.order_id||p.number)).size;
   document.getElementById("adminParticipantCount").textContent=adminSelectedEdition.name+" · "+(adminSelectedEdition.status==="closed"?"HISTORIAL DE SOLO LECTURA":"EDICIÓN ACTIVA")+" · "+(data.participants?.length||0)+" números con participante · "+purchases+" compras";
   const historyNote=document.getElementById("adminHistoryNotice");
-  if(historyNote){historyNote.hidden=adminSelectedEdition.status!=="closed";historyNote.textContent="Consulta histórica: los pagos, reservas y participantes se muestran sin permitir modificaciones."}
+  if(historyNote){
+   historyNote.hidden=adminSelectedEdition.status!=="closed";
+   if(adminSelectedEdition.status==="closed"){
+    const paid=(data.participants||[]).filter(p=>p.status==="paid"&&p.payment_status==="confirmed").length;
+    const pending=(data.participants||[]).filter(p=>p.status==="reserved"&&p.payment_status!=="confirmed").length;
+    const winner=data.winner?(data.winner.no_winner?" · Resultado: sin ganador":" · Resultado oficial: "+String(data.winner.official_result||data.winner.ticket_number||"registrado").padStart(2,"0")+" · Publicado: "+new Date(data.winner.published_at).toLocaleDateString("es-CO")):" · Sin resultado publicado";
+    historyNote.textContent="HISTORIAL DE SOLO LECTURA · "+paid+" números pagados y confirmados · "+pending+" reservas pendientes"+winner+". No se permiten modificaciones.";
+   }else historyNote.textContent="";
+  }
+  const financePanel=document.querySelector(".admin-finance");if(financePanel)financePanel.hidden=adminSelectedEdition.status!=="active";
   renderAdminParticipantTable();
   if(adminSelectedEdition.status==="active")renderAdminFinancialControl();
   renderAdminTickets(data.tickets||[]);

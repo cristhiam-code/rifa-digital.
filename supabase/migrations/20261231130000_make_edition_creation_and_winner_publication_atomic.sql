@@ -34,7 +34,8 @@ begin
   ) values (
     v_next_number,trim(p_name),'draft',v_base.organizer_name,v_base.organizer_phone,
     p_prize_amount_cop,p_ticket_price_cop,p_draw_date,trim(p_draw_source),
-    'pending_verification',false,coalesce(v_base.appearance_settings,'{}'::jsonb)
+    case when v_base.legal_status='verified' then 'verified' else 'pending_verification' end,
+    false,coalesce(v_base.appearance_settings,'{}'::jsonb)
   ) returning * into v_edition;
 
   insert into public.raffle_tickets(edition_id,number,status)

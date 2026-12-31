@@ -30,7 +30,7 @@ Deno.serve(async(req:Request)=>{
   const price=body.ticket_price_cop,prize=body.prize_amount_cop,date=body.draw_date,source=typeof body.draw_source==="string"?body.draw_source.trim():"";
   if(name.length<2||name.length>120||!Number.isSafeInteger(price)||price<1||!Number.isSafeInteger(prize)||prize<1||typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!source||source.length>120)return json({error:"invalid_edition_data"},400,origin);
   const parsed=new Date(date+"T00:00:00Z");if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return json({error:"invalid_draw_date"},400,origin);
-  const {data:base,error:baseError}=await admin.from("raffle_editions").select("organizer_name,organizer_phone,legal_status,appearance_settings").eq("status","active").single();
+  const {data:base,error:baseError}=await admin.from("raffle_editions").select("organizer_name,organizer_phone,appearance_settings").order("edition_number",{ascending:false}).limit(1).single();
   if(baseError||!base)return json({error:"active_edition_unavailable"},503,origin);
   const {data:last,error:lastError}=await admin.from("raffle_editions").select("edition_number").order("edition_number",{ascending:false}).limit(1).single();
   if(lastError||!last)return json({error:"edition_sequence_unavailable"},503,origin);

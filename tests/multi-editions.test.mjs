@@ -17,52 +17,52 @@ test("la migración conserva la rifa existente como Edición 1 y asigna sus regi
   assert.match(migration, /'Edición 1'/);
   assert.match(migration, /where singleton = true/);
   for (const table of ["raffle_participants", "raffle_tickets", "raffle_ticket_payments", "raffle_release_log", "raffle_winner"]) {
-    assert.match(migration, new RegExp("update public\\." + table + " set edition_id"));
-    assert.match(migration, new RegExp("alter table public\\." + table + " alter column edition_id set not null"));
+    assert.match(migration, new RegExp("update public\." + table + " set edition_id"));
+    assert.match(migration, new RegExp("alter table public\." + table + " alter column edition_id set not null"));
   }
 });
 
 test("cada edición tiene inventario independiente 00–99 y solo una puede estar activa", () => {
-  assert.match(migration, /raffle_editions_one_active_idx[\\s\\S]*where status = 'active'/);
-  assert.match(atomic, /generate_series\\(0,99\\)/);
-  assert.match(migration, /primary key \\(edition_id, number\\)/);
-  assert.match(migration, /unique \\(edition_id, ticket_number\\)/);
+  assert.match(migration, /raffle_editions_one_active_idx[\s\S]*where status = 'active'/);
+  assert.match(atomic, /generate_series\(0,99\)/);
+  assert.match(migration, /primary key \(edition_id, number\)/);
+  assert.match(migration, /unique \(edition_id, ticket_number\)/);
 });
 
 test("las operaciones de reserva, pago y liberación filtran por edición", () => {
-  assert.match(operations, /where edition_id = p_edition_id and number = any\\(p_numbers\\)/);
+  assert.match(operations, /where edition_id = p_edition_id and number = any\(p_numbers\)/);
   assert.match(operations, /where edition_id=v_edition_id and participant_id=v_participant_id/);
-  assert.match(operations, /where edition_id=v_edition_id and number=any\\(v_numbers\\)/);
-  assert.match(reserveEdge, /p_edition_id:edition\\.id/);
+  assert.match(operations, /where edition_id=v_edition_id and number=any\(v_numbers\)/);
+  assert.match(reserveEdge, /p_edition_id:edition\.id/);
 });
 
 test("crear edición e inventario es una sola transacción RPC", () => {
-  assert.match(atomic, /function public\\.admin_create_raffle_edition/);
-  assert.match(atomic, /insert into public\\.raffle_editions/);
-  assert.match(atomic, /insert into public\\.raffle_tickets/);
-  assert.match(createEdge, /rpc\\("admin_create_raffle_edition"/);
-  assert.doesNotMatch(createEdge, /from\\("raffle_tickets"\\)\\.insert/);
+  assert.match(atomic, /function public\.admin_create_raffle_edition/);
+  assert.match(atomic, /insert into public\.raffle_editions/);
+  assert.match(atomic, /insert into public\.raffle_tickets/);
+  assert.match(createEdge, /rpc\("admin_create_raffle_edition"/);
+  assert.doesNotMatch(createEdge, /from\("raffle_tickets"\)\.insert/);
 });
 
 test("publicar el resultado y cerrar ventas es una sola transacción", () => {
-  assert.match(atomic, /function public\\.admin_publish_raffle_winner/);
-  assert.match(atomic, /insert into public\\.raffle_winner/);
+  assert.match(atomic, /function public\.admin_publish_raffle_winner/);
+  assert.match(atomic, /insert into public\.raffle_winner/);
   assert.match(atomic, /set sales_enabled=false/);
-  assert.match(winnerEdge, /rpc\\("admin_publish_raffle_winner"/);
+  assert.match(winnerEdge, /rpc\("admin_publish_raffle_winner"/);
   assert.doesNotMatch(winnerEdge, /winner_published_but_sales_close_failed/);
 });
 
 test("el resultado solo reconoce un número pagado y con pago confirmado", () => {
-  assert.match(atomic, /t\\.status='paid'/);
-  assert.match(atomic, /p\\.status='confirmed'/);
-  assert.match(atomic, /p\\.confirmed_at is not null/);
+  assert.match(atomic, /t\.status='paid'/);
+  assert.match(atomic, /p\.status='confirmed'/);
+  assert.match(atomic, /p\.confirmed_at is not null/);
   assert.match(atomic, /no_winner boolean/);
 });
 
 test("la página pública y las reservas consultan únicamente la edición activa", () => {
-  assert.match(publicInfo, /eq\\("status","active"\\)/);
-  assert.match(publicInfo, /eq\\("edition_id",edition\\.id\\)/);
-  assert.match(reserveEdge, /eq\\("status","active"\\)/);
+  assert.match(publicInfo, /eq\("status","active"\)/);
+  assert.match(publicInfo, /eq\("edition_id",edition\.id\)/);
+  assert.match(reserveEdge, /eq\("status","active"\)/);
 });
 
 test("RPC de pago y publicación califican columnas ambiguas de sus RETURNS TABLE", () => {

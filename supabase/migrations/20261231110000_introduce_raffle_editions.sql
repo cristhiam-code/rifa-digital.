@@ -87,9 +87,15 @@ alter table public.raffle_winner alter column edition_id set not null;
 alter table public.raffle_participants
   add constraint raffle_participants_edition_id_fkey
   foreign key (edition_id) references public.raffle_editions(id) on delete restrict;
+alter table public.raffle_participants
+  add constraint raffle_participants_edition_id_id_key unique (edition_id, id);
+
 alter table public.raffle_tickets
-  add constraint raffle_tickets_edition_id_fkey
-  foreign key (edition_id) references public.raffle_editions(id) on delete restrict;
+  drop constraint if exists raffle_tickets_participant_id_fkey;
+alter table public.raffle_tickets
+  add constraint raffle_tickets_participant_edition_fkey
+  foreign key (edition_id, participant_id)
+  references public.raffle_participants(edition_id, id) on delete restrict;
 alter table public.raffle_ticket_payments
   add constraint raffle_ticket_payments_edition_id_fkey
   foreign key (edition_id) references public.raffle_editions(id) on delete restrict;
@@ -120,6 +126,12 @@ alter table public.raffle_ticket_payments
 
 -- A winner is unique per edition. Keep the legacy singleton column temporarily
 -- so old deployed functions remain readable until the function rollout is complete.
+alter table public.raffle_winner
+  drop constraint if exists raffle_winner_participant_id_fkey;
+alter table public.raffle_winner
+  add constraint raffle_winner_participant_edition_fkey
+  foreign key (edition_id, participant_id)
+  references public.raffle_participants(edition_id, id) on delete restrict;
 alter table public.raffle_winner
   drop constraint if exists raffle_winner_ticket_number_fkey;
 alter table public.raffle_winner

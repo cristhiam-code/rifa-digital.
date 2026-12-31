@@ -83,6 +83,8 @@ begin
   if v_total<=0 then raise exception 'No se pudo verificar el importe de la compra'; end if;
   update public.raffle_tickets set status='paid',paid_at=v_paid_at,expires_at=null,updated_at=now()
     where edition_id=v_edition_id and participant_id=v_participant_id and status='reserved';
+  get diagnostics v_updated = row_count;
+  if v_updated <> cardinality(v_numbers) then raise exception 'No se pudieron marcar como pagados todos los números'; end if;
   update public.raffle_ticket_payments set status='confirmed',payment_method='Nequi',confirmed_at=v_paid_at,confirmed_by=p_admin_user_id
     where edition_id=v_edition_id and ticket_number=any(v_numbers) and status='pending';
   get diagnostics v_updated = row_count;

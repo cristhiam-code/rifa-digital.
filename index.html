@@ -518,7 +518,7 @@ function renderAdminParticipantTable(){
 }
 async function lookupWinner(){
  const input=document.getElementById("adminWinnerNumber"),result=document.getElementById("adminWinnerResult"),raw=input.value.trim();result.className="admin-winner-result";result.textContent="Verificando información actualizada…";
- if(!/^\\d{2}$/.test(raw)){result.textContent="Ingresa exactamente dos cifras, entre 00 y 99.";input.focus();return}
+ if(!/^\d{2}$/.test(raw)){result.textContent="Ingresa exactamente dos cifras, entre 00 y 99.";input.focus();return}
  try{const refreshed=await loadAdminParticipants();if(!refreshed)throw new Error('No se pudo actualizar la lista de participantes.');const p=adminParticipantsByNumber.get(Number(raw));result.textContent="";
  if(!p){result.textContent="Número "+raw+": no registra un participante.";return}
  if(p.status==="paid"&&p.payment_status==="confirmed"&&p.confirmed_at){result.classList.add("is-paid");const title=document.createElement("strong");title.textContent="Número vendido y pago confirmado";const name=document.createElement("p");name.textContent="Participante: "+(p.full_name||"Sin nombre");const button=document.createElement("button");button.type="button";button.className="share-board-button";button.textContent="Publicar ganador";button.addEventListener("click",()=>publishWinner(raw,button));result.append(title,name,button);return}
@@ -571,7 +571,7 @@ function renderAdminFinancialControl(){
 async function loadAdminParticipants(){
  const target=document.getElementById("adminParticipants");
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(!session){target.innerHTML='<tr><td colspan="5">Inicia sesión para consultar participantes.</td></tr>';return}
+ if(!session){target.innerHTML='<tr><td colspan="5">Inicia sesión para consultar participantes.</td></tr>';return false}
  try{
   const response=await fetch(ADMIN_LIST_URL,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token}});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo consultar.");

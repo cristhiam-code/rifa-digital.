@@ -79,6 +79,20 @@ Deno.serve(async (req: Request) => {
     }
     if (typeof appearance.palette !== "string" || appearance.palette.length > 40) return json({ error: "invalid_appearance_palette" }, 400, origin);
   }
+  const { data: activeEdition, error: activeEditionError } = await admin.from("raffle_editions")
+    .select("id,ticket_price_cop")
+    .eq("status", "active")
+    .maybeSingle();
+  if (activeEditionError || !activeEdition) return json({ error: "active_edition_unavailable" }, 409, origin);
+  if (Number(ticketPrice) !== activeEdition.ticket_price_cop) {
+    const { count, error: ticketStateError } = await admin.from("raffle_tickets")
+      .select("number", { count: "exact", head: true })
+      .eq("edition_id", activeEdition.id)
+      .in("status", ["reserved", "paid"]);
+    if (ticketStateError) return json({ error: "ticket_state_unavailable" }, 503, origin);
+    if ((count ?? 0) > 0) return json({ error: "ticket_price_locked_after_reservations", message: "No se puede cambiar el precio cuando existen números reservados o pagados." }, 409, origin);
+  }
+
   const update = {
     ticket_price_cop: ticketPrice,
     prize_amount_cop: prizeAmount,

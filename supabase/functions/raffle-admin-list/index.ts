@@ -14,14 +14,14 @@ Deno.serve(async(req:Request)=>{
  const admin=createClient(supabaseUrl,serviceRoleKey,{auth:{autoRefreshToken:false,persistSession:false}});
  const {data:authData,error:authError}=await admin.auth.getUser(token);
  if(authError||authData.user?.email?.toLowerCase()!=="cristhiam.code@gmail.com")return json({error:"not_authorized"},403,origin);
- const {data,error}=await admin.from("raffle_tickets").select("number,status,expires_at,reserved_at,paid_at,participant:raffle_participants(id,order_id,full_name,phone),payment:raffle_ticket_payments(status,amount_cop,confirmed_at)").neq("status","available").order("number",{ascending:true});
+ const {data:edition, error:editionError}=await admin.from("raffle_editions").select("id,edition_number,name,draw_date").eq("status","active").single();
+ if(editionError||!edition)return json({error:"active_edition_unavailable"},503,origin);
+ const {data,error}=await admin.from("raffle_tickets").select("number,status,expires_at,reserved_at,paid_at,participant:raffle_participants(id,order_id,full_name,phone),payment:raffle_ticket_payments(status,amount_cop,confirmed_at)").eq("edition_id",edition.id).neq("status","available").order("number",{ascending:true});
  if(error){console.error("raffle-admin-list query failed",error);return json({error:"participants_unavailable"},500,origin)}
- const {data:settings,error:settingsError}=await admin.from("raffle_settings").select("draw_date").eq("singleton",true).single();
- if(settingsError||!settings)return json({error:"raffle_settings_unavailable"},503,origin);
- const now=Date.now(),deadline=new Date(`${settings.draw_date}T22:00:00-05:00`),deadlineIso=deadline.toISOString();
+ const now=Date.now(),deadline=new Date(`${edition.draw_date}T22:00:00-05:00`),deadlineIso=deadline.toISOString();
  const participants=(data||[]).flatMap((ticket:any)=>{
   if(!ticket.participant)return [];
   return [{number:ticket.number,status:ticket.status,participant_id:ticket.participant.id,order_id:ticket.participant.order_id,full_name:ticket.participant.full_name,phone:ticket.participant.phone,reserved_at:ticket.reserved_at,expires_at:ticket.status==="reserved"?deadlineIso:ticket.expires_at,paid_at:ticket.paid_at,expired:ticket.status==="reserved"&&now>=deadline.getTime(),payment_status:ticket.payment?.status??"pending",amount_cop:ticket.payment?.amount_cop??20000,confirmed_at:ticket.payment?.confirmed_at??null}];
  });
- return json({participants},200,origin);
+ return json({edition:{id:edition.id,number:edition.edition_number,name:edition.name},participants},200,origin);
 });

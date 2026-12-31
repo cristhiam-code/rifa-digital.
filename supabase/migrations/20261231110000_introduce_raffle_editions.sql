@@ -142,6 +142,9 @@ alter table public.raffle_winner
   add constraint raffle_winner_pkey primary key (edition_id);
 alter table public.raffle_winner alter column singleton drop not null;
 alter table public.raffle_winner alter column singleton set default true;
+-- A published draw may legitimately have no paid ticket matching the official result.
+alter table public.raffle_winner alter column ticket_number drop not null;
+alter table public.raffle_winner alter column participant_id drop not null;
 alter table public.raffle_winner
   add constraint raffle_winner_ticket_edition_fkey
   foreign key (edition_id, ticket_number)

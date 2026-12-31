@@ -41,18 +41,19 @@ Deno.serve(async(req:Request)=>{
   const supabaseUrl=Deno.env.get("SUPABASE_URL"),serviceRoleKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!supabaseUrl||!serviceRoleKey)return json({error:"server_configuration_error"},500,origin);
   const admin=createClient(supabaseUrl,serviceRoleKey,{auth:{autoRefreshToken:false,persistSession:false}});
-  const {data:settings,error:settingsError}=await admin.from("raffle_settings").select("legal_status,sales_enabled,draw_date").eq("singleton",true).single();
-  if(settingsError||!settings)return json({error:"raffle_settings_unavailable"},503,origin);
-  if(settings.legal_status!=="verified"||settings.sales_enabled!==true)return json({error:"reservations_not_open"},403,origin);
-  const deadline=new Date(`${settings.draw_date}T22:00:00-05:00`);
-  if(!settings.draw_date||Number.isNaN(deadline.getTime()))return json({error:"raffle_settings_unavailable"},503,origin);
+  const {data:edition,error:editionError}=await admin.from("raffle_editions")
+    .select("id,legal_status,sales_enabled,draw_date").eq("status","active").maybeSingle();
+  if(editionError||!edition)return json({error:"active_edition_unavailable"},503,origin);
+  if(edition.legal_status!=="verified"||edition.sales_enabled!==true)return json({error:"reservations_not_open"},403,origin);
+  const deadline=new Date(`${edition.draw_date}T22:00:00-05:00`);
+  if(!edition.draw_date||Number.isNaN(deadline.getTime()))return json({error:"raffle_settings_unavailable"},503,origin);
   if(Date.now()>=deadline.getTime())return json({error:"reservation_deadline_passed"},403,origin);
   const clientIp=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"";
   try{
     if(clientIp&&!await consumeRateLimit(admin,"ip:"+await sha256Hex(clientIp),12))return json({error:"rate_limit_exceeded",retry_after_seconds:600},429,origin,{"Retry-After":"600"});
     if(!await consumeRateLimit(admin,"phone:"+await sha256Hex(digits),3))return json({error:"rate_limit_exceeded",retry_after_seconds:600},429,origin,{"Retry-After":"600"});
   }catch{return json({error:"reservation_temporarily_unavailable"},503,origin)}
-  const {data,error}=await admin.rpc("reserve_raffle_tickets",{p_numbers:numbers,p_full_name:fullName,p_phone:phone,p_privacy_consent:true});
+  const {data,error}=await admin.rpc("reserve_raffle_tickets",{p_edition_id:edition.id,p_numbers:numbers,p_full_name:fullName,p_phone:phone,p_privacy_consent:true});
   if(error){console.error("reserve_raffle_tickets failed",error);return json({error:"reservation_failed"},500,origin)}
   const result=Array.isArray(data)?data[0]:data;
   if(!result?.success)return json({error:"tickets_unavailable",unavailable_numbers:numbers},409,origin);

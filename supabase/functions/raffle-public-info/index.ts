@@ -49,7 +49,20 @@ Deno.serve(
       settings.sales_enabled === true &&
       beforeDeadline;
 
+    const { data: savedWinner } = await ctx.supabaseAdmin
+      .from("raffle_winner")
+      .select("ticket_number, official_result, draw_source, published_at, participant:raffle_participants(full_name)")
+      .eq("singleton", true)
+      .maybeSingle();
+
     return json({
+      winner: savedWinner ? {
+        number: savedWinner.ticket_number,
+        official_result: savedWinner.official_result,
+        draw_source: savedWinner.draw_source,
+        published_at: savedWinner.published_at,
+        full_name: savedWinner.participant?.full_name ?? "Ganador confirmado",
+      } : null,
       raffle: {
         organizer_name: settings.organizer_name,
         organizer_phone: settings.organizer_phone,

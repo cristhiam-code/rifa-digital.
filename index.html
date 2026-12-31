@@ -751,6 +751,7 @@ async function loadPublicInfo(){
   document.getElementById("ticketPrice").textContent=formatCOP(r.ticket_price_cop)+" COP";
   document.getElementById("prizeAmount").textContent=formatCOP(r.prize_amount_cop);
   document.getElementById("drawSource").textContent=r.draw_source;
+  renderPublicWinner(data.winner,r.prize_amount_cop);
   document.getElementById("organizerName").textContent=r.organizer_name;
   document.getElementById("organizerPhone").textContent=r.organizer_phone;
   renderTickets(data.tickets);

@@ -17,45 +17,46 @@ Deno.serve(
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
 
-    const { data: settings, error: settingsError } = await ctx.supabaseAdmin
-      .from("raffle_settings")
-      .select("organizer_name, organizer_phone, prize_amount_cop, ticket_price_cop, draw_date, draw_source, legal_status, sales_enabled, appearance_settings")
-      .eq("singleton", true)
-      .single();
+    const { data: edition, error: editionError } = await ctx.supabaseAdmin
+      .from("raffle_editions")
+      .select("id, edition_number, name, status, organizer_name, organizer_phone, prize_amount_cop, ticket_price_cop, draw_date, draw_source, legal_status, sales_enabled, appearance_settings")
+      .eq("status", "active")
+      .maybeSingle();
 
-    if (settingsError || !settings) return json({ error: "raffle_settings_unavailable" }, 503);
+    if (editionError || !edition) return json({ error: "active_edition_unavailable" }, 503);
 
     const { data: tickets, error: ticketsError } = await ctx.supabaseAdmin
       .from("raffle_tickets")
       .select("number, status, expires_at")
+      .eq("edition_id", edition.id)
       .order("number", { ascending: true });
 
     if (ticketsError || !tickets) return json({ error: "ticket_inventory_unavailable" }, 503);
 
     const now = Date.now();
-    const reservationDeadline = new Date(`${settings.draw_date}T22:00:00-05:00`);
+    const reservationDeadline = new Date(`${edition.draw_date}T22:00:00-05:00`);
     const reservationDeadlineAt = reservationDeadline.toISOString();
     const beforeDeadline = now < reservationDeadline.getTime();
     const publicTickets = tickets.map((ticket) => ({
       number: ticket.number,
-      status:
-        ticket.status === "reserved" && !beforeDeadline
-          ? "available"
-          : ticket.status,
+      status: ticket.status === "reserved" && !beforeDeadline ? "available" : ticket.status,
     }));
 
     const reservationsEnabled =
-      settings.legal_status === "verified" &&
-      settings.sales_enabled === true &&
+      edition.legal_status === "verified" &&
+      edition.sales_enabled === true &&
       beforeDeadline;
 
-    const { data: savedWinner } = await ctx.supabaseAdmin
+    const { data: savedWinner, error: winnerError } = await ctx.supabaseAdmin
       .from("raffle_winner")
       .select("ticket_number, official_result, draw_source, published_at, participant:raffle_participants(full_name)")
-      .eq("singleton", true)
+      .eq("edition_id", edition.id)
       .maybeSingle();
 
+    if (winnerError) return json({ error: "winner_unavailable" }, 503);
+
     return json({
+      edition: { id: edition.id, number: edition.edition_number, name: edition.name },
       winner: savedWinner ? {
         number: savedWinner.ticket_number,
         official_result: savedWinner.official_result,
@@ -64,14 +65,14 @@ Deno.serve(
         full_name: savedWinner.participant?.full_name ?? "Ganador confirmado",
       } : null,
       raffle: {
-        organizer_name: settings.organizer_name,
-        organizer_phone: settings.organizer_phone,
-        prize_amount_cop: settings.prize_amount_cop,
-        ticket_price_cop: settings.ticket_price_cop,
-        draw_date: settings.draw_date,
-        draw_source: settings.draw_source,
+        organizer_name: edition.organizer_name,
+        organizer_phone: edition.organizer_phone,
+        prize_amount_cop: edition.prize_amount_cop,
+        ticket_price_cop: edition.ticket_price_cop,
+        draw_date: edition.draw_date,
+        draw_source: edition.draw_source,
         reservation_deadline_at: reservationDeadlineAt,
-        appearance_settings: settings.appearance_settings,
+        appearance_settings: edition.appearance_settings,
       },
       tickets: publicTickets,
       reservations_enabled: reservationsEnabled,

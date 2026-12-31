@@ -40,6 +40,7 @@ test("crear edición e inventario es una sola transacción RPC", () => {
   assert.match(atomic, /function public\.admin_create_raffle_edition/);
   assert.match(atomic, /insert into public\.raffle_editions/);
   assert.match(atomic, /insert into public\.raffle_tickets/);
+  assert.match(atomic, /case when v_base\.legal_status='verified' then 'verified' else 'pending_verification' end/);
   assert.match(createEdge, /rpc\("admin_create_raffle_edition"/);
   assert.doesNotMatch(createEdge, /from\("raffle_tickets"\)\.insert/);
 });

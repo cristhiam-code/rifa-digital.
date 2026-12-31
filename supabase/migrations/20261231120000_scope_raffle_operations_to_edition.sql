@@ -60,13 +60,14 @@ create or replace function public.admin_mark_order_paid(p_order_id uuid,p_admin_
 returns table(success boolean,order_id uuid,ticket_numbers smallint[],paid_at timestamptz,total_amount_cop bigint)
 language plpgsql security definer set search_path = public, pg_temp
 as $$
-declare v_participant_id uuid; v_edition_id uuid; v_draw_date date; v_deadline timestamptz;
-  v_numbers smallint[]; v_total bigint; v_paid_at timestamptz:=now();
+declare v_participant_id uuid; v_edition_id uuid; v_draw_date date; v_deadline timestamptz; v_edition_status text;
+  v_numbers smallint[]; v_total bigint; v_paid_at timestamptz:=now(); v_updated integer;
 begin
   if p_order_id is null or p_admin_user_id is null then raise exception 'Orden o administrador no válido'; end if;
   select id,edition_id into v_participant_id,v_edition_id from public.raffle_participants where order_id=p_order_id;
   if not found then raise exception 'La compra no existe'; end if;
-  select draw_date into v_draw_date from public.raffle_editions where id=v_edition_id;
+  select draw_date,status into v_draw_date,v_edition_status from public.raffle_editions where id=v_edition_id;
+  if v_edition_status <> 'active' then raise exception 'La edición ya no está activa'; end if;
   v_deadline:=((v_draw_date+time '22:00:00') at time zone 'America/Bogota');
   perform 1 from public.raffle_tickets where edition_id=v_edition_id and participant_id=v_participant_id order by number for update;
   select array_agg(number order by number) into v_numbers from public.raffle_tickets where edition_id=v_edition_id and participant_id=v_participant_id;
@@ -84,6 +85,8 @@ begin
     where edition_id=v_edition_id and participant_id=v_participant_id and status='reserved';
   update public.raffle_ticket_payments set status='confirmed',payment_method='Nequi',confirmed_at=v_paid_at,confirmed_by=p_admin_user_id
     where edition_id=v_edition_id and ticket_number=any(v_numbers) and status='pending';
+  get diagnostics v_updated = row_count;
+  if v_updated <> cardinality(v_numbers) then raise exception 'No se pudieron confirmar todos los pagos; operación cancelada'; end if;
   return query select true,p_order_id,v_numbers,v_paid_at,v_total;
 end;
 $$;
@@ -112,3 +115,11 @@ $$;
 
 revoke all on function public.reserve_raffle_tickets(uuid,smallint[],text,text,boolean) from public,anon;
 grant execute on function public.reserve_raffle_tickets(uuid,smallint[],text,text,boolean) to service_role;
+revoke all on function public.admin_mark_order_paid(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.admin_mark_order_paid(uuid,uuid) to service_role;
+revoke all on function public.admin_release_order(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.admin_release_order(uuid,uuid) to service_role;
+-- Retire public execution of the legacy reservation signature. The Edge Function
+-- now calls only the edition-scoped signature.
+revoke all on function public.reserve_raffle_tickets(smallint[],text,text,boolean) from public,anon,authenticated;
+grant execute on function public.reserve_raffle_tickets(smallint[],text,text,boolean) to service_role;

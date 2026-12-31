@@ -753,7 +753,7 @@ async function loadPublicInfo(){
   const data=await response.json(), r=data.raffle;
   currentRaffleSettings=r;
   appearanceSettings=normalizeAppearance(r.appearance_settings);syncAppearanceForm();
-  document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
+  document.getElementById("drawDateBadge").textContent=(data.edition?.name||("Edición "+(data.edition?.number||1)))+" · Sorteo "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
   reservationsEnabled=data.reservations_enabled===true;
   currentTicketPrice=Number(r.ticket_price_cop)||20000;
   document.getElementById("name").disabled=!reservationsEnabled;

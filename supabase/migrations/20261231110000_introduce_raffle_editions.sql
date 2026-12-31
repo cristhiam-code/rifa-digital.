@@ -140,6 +140,8 @@ alter table public.raffle_winner
   drop constraint if exists raffle_winner_singleton_check;
 alter table public.raffle_winner
   add constraint raffle_winner_pkey primary key (edition_id);
+alter table public.raffle_winner alter column singleton drop not null;
+alter table public.raffle_winner alter column singleton set default true;
 alter table public.raffle_winner
   add constraint raffle_winner_ticket_edition_fkey
   foreign key (edition_id, ticket_number)

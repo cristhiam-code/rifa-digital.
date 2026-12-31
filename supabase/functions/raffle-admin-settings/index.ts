@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
     ...(appearance !== undefined ? { appearance_settings: appearance } : {}),
     updated_at: new Date().toISOString(),
   };
-  const { data, error } = await admin.from("raffle_settings").update(update).eq("singleton", true).select("ticket_price_cop,prize_amount_cop,draw_date,draw_source,organizer_name,organizer_phone,appearance_settings").single();
+  const { data, error } = await admin.from("raffle_editions").update({ ...update }).eq("status", "active").select("ticket_price_cop,prize_amount_cop,draw_date,draw_source,organizer_name,organizer_phone,appearance_settings").single();
   if (error || !data) {
     console.error("raffle settings update failed", error);
     return json({ error: "settings_update_failed" }, 500, origin);

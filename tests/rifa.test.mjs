@@ -80,6 +80,10 @@ test("la página pública recibe el ganador oficial sin exponer teléfono", () =
   assert.ok(publicInfo.includes("winner,"));
 });
 
+test("el nombre público del ganador se abrevia separando correctamente los espacios", () => {
+  assert.ok(publicInfo.includes("split(/\\s+/)"));
+});
+
 test("el aviso del ganador es pequeño, temporal y aparece en ambas vistas", () => {
   assert.ok(html.includes('id="winnerToast"'));
   assert.ok(html.includes("setTimeout(hideWinnerToast,5000)"));

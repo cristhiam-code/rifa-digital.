@@ -582,8 +582,12 @@ async function publishWinner(officialResult,participant,button){
   }
   currentPublishedWinner=data.winner;
   showWinnerToast(data.winner,{force:true});
-  document.getElementById("adminWinnerResult").textContent="Ganador publicado oficialmente. El aviso ya está visible en la página pública y en administración.";
-  showAdminMessage("Ganador publicado. Número "+String(data.winner.ticket_number).padStart(2,"0")+".");
+  document.getElementById("adminWinnerResult").textContent=data.winner.no_winner
+   ?"Resultado oficial publicado. El número no estaba vendido y pagado, por lo que no se anunció un ganador."
+   :"Ganador publicado oficialmente. El aviso ya está visible en la página pública y en administración.";
+  showAdminMessage(data.winner.no_winner
+   ?"Resultado oficial publicado; no hubo un número ganador vendido y pagado."
+   :"Ganador publicado. Número "+String(data.winner.ticket_number).padStart(2,"0")+".");
  }catch(error){
   showAdminMessage("Error: "+error.message);
   button.disabled=false;

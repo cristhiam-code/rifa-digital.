@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const winnerMigration = await readFile(new URL("../supabase/migrations/20261231190000_publish_verified_raffle_winner.sql", import.meta.url), "utf8");
+const publicInfo = await readFile(new URL("../supabase/functions/raffle-public-info/index.ts", import.meta.url), "utf8");
+const publishWinner = await readFile(new URL("../supabase/functions/raffle-admin-publish-winner/index.ts", import.meta.url), "utf8");
 
 test("la página pública tiene estructura HTML completa", () => {
   assert.match(html, /<!doctype html>/i);
@@ -51,4 +54,35 @@ test("los despliegues que no son producción usan exclusivamente Supabase TEST",
   assert.match(html, /const IS_PRODUCTION = PRODUCTION_HOSTNAMES\.has\(location\.hostname\.toLowerCase\(\)\)/);
   assert.match(html, /\?\s*"https:\/\/ajdwwfojfmwcbcctkhgv\.supabase\.co"\s*:\s*"https:\/\/ohnmmvkcsaxycjgbnjuo\.supabase\.co"/);
   assert.match(html, /ENTORNO DE PRUEBAS · No realizar pagos ni transferencias/);
+});
+
+test("el ganador solo se publica después del sorteo y con pago confirmado", () => {
+  assert.match(winnerMigration, /America\\/Bogota/);
+  assert.match(winnerMigration, /t\\.status = 'paid'/);
+  assert.match(winnerMigration, /p\\.status = 'confirmed'/);
+  assert.match(winnerMigration, /p\\.confirmed_at is not null/);
+  assert.match(winnerMigration, /t\\.paid_at is not null/);
+  assert.match(winnerMigration, /raffle_winner_singleton_check|check \\(singleton\\)/);
+});
+
+test("la publicación del ganador requiere autenticación administrativa", () => {
+  assert.match(publishWinner, /authData\\.user\\?\\.email\\?\\.toLowerCase\\(\\)!==ADMIN_EMAIL/);
+  assert.match(publishWinner, /admin_publish_raffle_winner/);
+  assert.match(publishWinner, /official_result/);
+});
+
+test("la página pública recibe el ganador oficial sin exponer teléfono", () => {
+  assert.match(publicInfo, /from\\("raffle_winner"\\)/);
+  assert.match(publicInfo, /public_name/);
+  assert.doesNotMatch(publicInfo, /select\\("full_name,phone"\\)/);
+  assert.match(publicInfo, /winner,/);
+});
+
+test("el aviso del ganador es pequeño, temporal y aparece en ambas vistas", () => {
+  assert.match(html, /id="winnerToast"/);
+  assert.match(html, /setTimeout\\(hideWinnerToast,5000\\)/);
+  assert.match(html, /setInterval\\(checkWinnerAnnouncement,15000\\)/);
+  assert.match(html, /ADMIN_PUBLISH_WINNER_URL/);
+  assert.match(html, /payment_status==="confirmed"/);
+  assert.match(html, /showWinnerToast\\(data\\.winner/);
 });

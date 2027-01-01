@@ -1,4 +1,4 @@
-const CACHE_NAME = "rifa-digital-shell-v1";
+const CACHE_NAME = "rifa-digital-shell-v2";
 const APP_SHELL = ["/", "/index.html", "/site.webmanifest", "/favicon.svg"];
 
 self.addEventListener("install", (event) => {

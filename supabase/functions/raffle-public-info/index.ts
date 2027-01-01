@@ -49,6 +49,37 @@ Deno.serve(
       settings.sales_enabled === true &&
       beforeDeadline;
 
+    const { data: winnerRecord, error: winnerError } = await ctx.supabaseAdmin
+      .from("raffle_winner")
+      .select("official_result,ticket_number,participant_id,draw_source,published_at,no_winner")
+      .eq("singleton", true)
+      .maybeSingle();
+
+    if (winnerError) return json({ error: "winner_unavailable" }, 503);
+
+    let winner = null;
+    if (winnerRecord) {
+      let publicName = null;
+      if (winnerRecord.participant_id) {
+        const { data: participant, error: participantError } = await ctx.supabaseAdmin
+          .from("raffle_participants")
+          .select("full_name")
+          .eq("id", winnerRecord.participant_id)
+          .maybeSingle();
+        if (participantError) return json({ error: "winner_unavailable" }, 503);
+        const parts = (participant?.full_name || "").trim().split(/\s+/).filter(Boolean);
+        publicName = parts.length > 1 ? parts[0] + " " + parts[1].charAt(0).toUpperCase() + "." : (parts[0] || null);
+      }
+      winner = {
+        official_result: winnerRecord.official_result,
+        ticket_number: winnerRecord.ticket_number,
+        draw_source: winnerRecord.draw_source,
+        published_at: winnerRecord.published_at,
+        no_winner: winnerRecord.no_winner,
+        public_name: publicName,
+      };
+    }
+
     return json({
       raffle: {
         organizer_name: settings.organizer_name,
@@ -62,6 +93,7 @@ Deno.serve(
       },
       tickets: publicTickets,
       reservations_enabled: reservationsEnabled,
+      winner,
     });
   }),
 );

@@ -13,12 +13,13 @@ create table public.raffle_winner (
   constraint raffle_winner_state_check check (
     (no_winner = true and ticket_number is null and participant_id is null)
     or
-    (no_winner = false and ticket_number between 0 and 99 and participant_id is not null)
+    (no_winner = false and ticket_number is not null and ticket_number between 0 and 99 and participant_id is not null)
   )
 );
 
 alter table public.raffle_winner enable row level security;
 revoke all on table public.raffle_winner from public, anon, authenticated;
+grant select, insert on table public.raffle_winner to service_role;
 
 create or replace function public.admin_publish_raffle_winner(
   p_official_result text,
@@ -33,7 +34,7 @@ returns table(
   no_winner boolean
 )
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 declare

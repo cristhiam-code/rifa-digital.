@@ -197,6 +197,13 @@ input,select,textarea,.admin-participant-tools input,.admin-participant-tools se
 button:active{transform:scale(.97);filter:brightness(1.2)}
 .toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;max-width:520px;margin:0 auto;padding:14px;border:1px solid var(--gold);border-radius:12px;background:#1b2a44;color:#fff;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
+.winner-toast{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;width:min(340px,calc(100vw - 28px));padding:12px 42px 12px 14px;border:1px solid var(--gold);border-radius:15px;background:linear-gradient(135deg,#1b2d48,#0c1726);color:#fff;box-shadow:0 14px 40px #0008;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s,transform .22s}
+.winner-toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.winner-toast[hidden]{display:none}
+.winner-toast-close{position:absolute;top:7px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.winner-toast-kicker{display:flex;align-items:center;gap:7px;margin-bottom:4px;color:#f2cc72;font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.winner-toast-title{font-size:15px;font-weight:850}
+.winner-toast-detail{margin-top:3px;color:#d8e2ef;font-size:12px;line-height:1.4}
 /* Parche 7: hoja de compra, confirmación y ajustes */
 .admin-finance>summary::after,.admin-finance[open]>summary::after{content:none}
 #buyerCard[hidden]{display:none}
@@ -342,6 +349,12 @@ button:active{transform:scale(.97);filter:brightness(1.2)}
 <button type="button" class="buy-bar" id="buyBar" hidden></button>
 <dialog class="done-dialog" id="doneDialog" aria-labelledby="doneTitle"><h3 id="doneTitle">Reserva creada</h3><p id="doneText"></p><button type="button" id="doneClose">Entendido</button></dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="winner-toast" id="winnerToast" role="status" aria-live="polite" hidden>
+ <button class="winner-toast-close" id="winnerToastClose" type="button" aria-label="Cerrar aviso">×</button>
+ <div class="winner-toast-kicker">🏆 Resultado oficial</div>
+ <div class="winner-toast-title" id="winnerToastTitle">¡Tenemos ganador!</div>
+ <div class="winner-toast-detail" id="winnerToastDetail"></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const PRODUCTION_HOSTNAMES = new Set([
@@ -369,6 +382,7 @@ const PUBLIC_RESERVE_URL=SUPABASE_URL+"/functions/v1/raffle-public-reserve";
 const ADMIN_UPDATE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-settings";
 const ADMIN_RELEASE_URL=SUPABASE_URL+"/functions/v1/raffle-admin-release";
 const ADMIN_MARK_PAID_URL=SUPABASE_URL+"/functions/v1/raffle-admin-mark-paid";
+const ADMIN_PUBLISH_WINNER_URL=SUPABASE_URL+"/functions/v1/raffle-admin-publish-winner";
 const ADMIN_LIST_URL=SUPABASE_URL+"/functions/v1/raffle-admin-list";
 const ADMIN_SETUP_URL=SUPABASE_URL+"/functions/v1/raffle-admin-password-setup";
 const ADMIN_EMAIL="cristhiam.code@gmail.com";
@@ -392,6 +406,9 @@ let currentTicketPrice=20000;
 let currentRaffleSettings=null;
 let selectedNumbers=new Set();
 let adminParticipantsByNumber=new Map();
+let currentPublishedWinner=null;
+let winnerToastTimer=null;
+let winnerToastHideTimer=null;
 function renderTickets(tickets){
  grid.innerHTML="";
  const byNumber=new Map((tickets||[]).map(t=>[Number(t.number),t.status]));
@@ -512,37 +529,107 @@ function renderAdminParticipantTable(){
   target.append(tr);
  }
 }
+function hideWinnerToast(){
+ const toast=document.getElementById("winnerToast");
+ if(!toast)return;
+ toast.classList.remove("show");
+ clearTimeout(winnerToastHideTimer);
+ winnerToastHideTimer=setTimeout(()=>{toast.hidden=true},240);
+}
+function showWinnerToast(winner,{force=false}={}){
+ if(!winner||winner.no_winner||!winner.published_at)return;
+ const toast=document.getElementById("winnerToast");
+ if(!toast)return;
+ const seenKey="rifa-winner-toast:"+winner.published_at;
+ try{
+  if(!force&&sessionStorage.getItem(seenKey)==="shown")return;
+  sessionStorage.setItem(seenKey,"shown");
+ }catch(_){}
+ clearTimeout(winnerToastTimer);
+ clearTimeout(winnerToastHideTimer);
+ document.getElementById("winnerToastTitle").textContent="¡Tenemos ganador! · N.º "+String(winner.ticket_number).padStart(2,"0");
+ document.getElementById("winnerToastDetail").textContent=(winner.public_name||"Participante ganador")+" · "+(winner.draw_source||"Resultado oficial");
+ toast.hidden=false;
+ requestAnimationFrame(()=>toast.classList.add("show"));
+ winnerToastTimer=setTimeout(hideWinnerToast,5000);
+}
+document.getElementById("winnerToastClose").addEventListener("click",hideWinnerToast);
+async function publishWinner(officialResult,participant,button){
+ const confirmed=await showConfirmDialog({
+  title:"Publicar ganador",
+  message:"Se publicará el número "+officialResult+" y el nombre del participante en la página pública y en administración. Esta acción quedará registrada y no podrá repetirse.",
+  confirmText:"Publicar ganador",
+  cancelText:"Cancelar"
+ });
+ if(!confirmed)return;
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){showAdminMessage("La sesión expiró. Inicia sesión nuevamente.");return}
+ button.disabled=true;
+ try{
+  const response=await fetch(ADMIN_PUBLISH_WINNER_URL,{
+   method:"POST",
+   headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+   body:JSON.stringify({official_result:officialResult})
+  });
+  const data=await response.json();
+  if(!response.ok){
+   const messages={
+    draw_not_reached:"La fecha y hora del sorteo todavía no se han cumplido.",
+    winner_already_published:"Esta rifa ya tiene un resultado publicado.",
+    invalid_official_result:"El resultado debe contener exactamente dos cifras."
+   };
+   throw new Error(messages[data.error]||"No fue posible publicar el resultado.");
+  }
+  currentPublishedWinner=data.winner;
+  showWinnerToast(data.winner,{force:true});
+  document.getElementById("adminWinnerResult").textContent="Ganador publicado oficialmente. El aviso ya está visible en la página pública y en administración.";
+  showAdminMessage("Ganador publicado. Número "+String(data.winner.ticket_number).padStart(2,"0")+".");
+ }catch(error){
+  showAdminMessage("Error: "+error.message);
+  button.disabled=false;
+ }
+}
 function lookupWinner(){
  const input=document.getElementById("adminWinnerNumber");
  const result=document.getElementById("adminWinnerResult");
  const raw=input.value.trim();
  result.className="admin-winner-result";
  result.textContent="";
+ if(currentPublishedWinner){
+  result.textContent=currentPublishedWinner.no_winner
+   ?"El resultado oficial ya fue publicado. No hubo un número vendido y pagado."
+   :"El resultado oficial ya fue publicado para el número "+String(currentPublishedWinner.ticket_number).padStart(2,"0")+".";
+  return;
+ }
  if(!/^\d{2}$/.test(raw)){
   result.textContent="Ingresa exactamente dos cifras, entre 00 y 99.";
   input.focus();
   return;
  }
- const number=Number(raw);
- const participant=adminParticipantsByNumber.get(number);
+ const participant=adminParticipantsByNumber.get(Number(raw));
  if(!participant){
   result.textContent="Número "+raw+": no registra una venta ni un participante.";
   return;
  }
- if(participant.status==="paid"){
+ const paymentConfirmed=participant.status==="paid"&&participant.payment_status==="confirmed"&&Boolean(participant.paid_at)&&Boolean(participant.confirmed_at);
+ if(paymentConfirmed){
   result.classList.add("is-paid");
-  const badge=document.createElement("strong");badge.textContent="¡Número ganador vendido y pagado!";
+  const badge=document.createElement("strong");badge.textContent="Número ganador validado. Falta publicarlo.";
   const numberLine=document.createElement("p");numberLine.textContent="Número: "+raw;
   const name=document.createElement("p");name.textContent="Participante: "+(participant.full_name||"Sin nombre registrado");
   const payment=document.createElement("p");payment.textContent="Estado del pago: Confirmado";
-  result.append(badge,numberLine,name,payment);
+  const publishButton=document.createElement("button");
+  publishButton.type="button";publishButton.className="share-board-button";publishButton.style.marginTop="8px";
+  publishButton.textContent="Confirmar y publicar ganador";
+  publishButton.addEventListener("click",()=>publishWinner(raw,participant,publishButton));
+  result.append(badge,numberLine,name,payment,publishButton);
   return;
  }
  result.classList.add("is-pending");
  const heading=document.createElement("strong");
- heading.textContent=participant.expired?"Número "+raw+": reserva vencida":"Número "+raw+": pago pendiente";
+ heading.textContent=participant.expired?"Número "+raw+": reserva vencida":"Número "+raw+": pago pendiente o sin confirmar";
  const detail=document.createElement("p");
- detail.textContent="Participante: "+(participant.full_name||"Sin nombre registrado")+". No se puede confirmar un ganador porque el pago no está confirmado.";
+ detail.textContent="Participante: "+(participant.full_name||"Sin nombre registrado")+". No se puede publicar como ganador hasta verificar que el número esté pagado y el pago confirmado.";
  result.append(heading,detail);
 }
 document.getElementById("adminWinnerSearch").addEventListener("click",lookupWinner);
@@ -738,6 +825,18 @@ document.getElementById("shareBoardButton").addEventListener("click",async()=>{
  }catch(error){status.textContent=error.message;}
 });
 
+async function checkWinnerAnnouncement(){
+ try{
+  const response=await fetch(PUBLIC_INFO_URL,{headers:{apikey:SUPABASE_KEY}});
+  if(!response.ok)return;
+  const data=await response.json();
+  const winner=data.winner||null;
+  if(winner&&winner.published_at!==currentPublishedWinner?.published_at){
+   currentPublishedWinner=winner;
+   showWinnerToast(winner);
+  }
+ }catch(error){console.warn("No se pudo comprobar el resultado publicado.",error)}
+}
 async function loadPublicInfo(){
  const msg=document.getElementById("inventoryMessage");
  try{
@@ -745,6 +844,8 @@ async function loadPublicInfo(){
   if(!response.ok)throw new Error("No se pudo consultar la información pública.");
   const data=await response.json(), r=data.raffle;
   currentRaffleSettings=r;
+  currentPublishedWinner=data.winner||null;
+  showWinnerToast(currentPublishedWinner);
   appearanceSettings=normalizeAppearance(r.appearance_settings);syncAppearanceForm();
   document.getElementById("drawDateBadge").textContent="Sorteo · "+dateShort(r.draw_date);document.getElementById("newDrawDate").value=r.draw_date;document.getElementById("newTicketPrice").value=r.ticket_price_cop;document.getElementById("newPrizeAmount").value=r.prize_amount_cop;document.getElementById("newDrawSource").value=r.draw_source;document.getElementById("newOrganizerName").value=r.organizer_name;document.getElementById("newOrganizerPhone").value=r.organizer_phone;document.getElementById("newDrawDate").min=new Date().toISOString().slice(0,10);
   reservationsEnabled=data.reservations_enabled===true;
@@ -918,7 +1019,7 @@ document.getElementById("saveAdminPassword").addEventListener("click",async()=>{
  finally{button.disabled=false}
 });
 supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAdmin,0)});
-(async()=>{await loadPublicInfo();await refreshAdmin()})();
+(async()=>{await loadPublicInfo();await refreshAdmin();setInterval(checkWinnerAnnouncement,15000)})();
 </script>
 
 <script>

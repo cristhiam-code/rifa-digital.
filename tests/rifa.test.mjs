@@ -63,6 +63,8 @@ test("el ganador solo se publica después del sorteo y con pago confirmado", () 
   assert.ok(winnerMigration.includes("p.confirmed_at is not null"));
   assert.ok(winnerMigration.includes("t.paid_at is not null"));
   assert.ok(winnerMigration.includes("raffle_winner_singleton_check"));
+  assert.ok(winnerMigration.includes("security invoker"));
+  assert.ok(winnerMigration.includes("ticket_number is not null"));
 });
 
 test("la publicación del ganador requiere autenticación administrativa", () => {

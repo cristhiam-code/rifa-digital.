@@ -67,7 +67,7 @@ Deno.serve(
           .eq("id", winnerRecord.participant_id)
           .maybeSingle();
         if (participantError) return json({ error: "winner_unavailable" }, 503);
-        const parts = (participant?.full_name || "").trim().split(/\\s+/).filter(Boolean);
+        const parts = (participant?.full_name || "").trim().split(/\s+/).filter(Boolean);
         publicName = parts.length > 1 ? parts[0] + " " + parts[1].charAt(0).toUpperCase() + "." : (parts[0] || null);
       }
       winner = {

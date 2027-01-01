@@ -57,32 +57,32 @@ test("los despliegues que no son producción usan exclusivamente Supabase TEST",
 });
 
 test("el ganador solo se publica después del sorteo y con pago confirmado", () => {
-  assert.match(winnerMigration, /America\\/Bogota/);
-  assert.match(winnerMigration, /t\\.status = 'paid'/);
-  assert.match(winnerMigration, /p\\.status = 'confirmed'/);
-  assert.match(winnerMigration, /p\\.confirmed_at is not null/);
-  assert.match(winnerMigration, /t\\.paid_at is not null/);
-  assert.match(winnerMigration, /raffle_winner_singleton_check|check \\(singleton\\)/);
+  assert.ok(winnerMigration.includes("America/Bogota"));
+  assert.ok(winnerMigration.includes("t.status = 'paid'"));
+  assert.ok(winnerMigration.includes("p.status = 'confirmed'"));
+  assert.ok(winnerMigration.includes("p.confirmed_at is not null"));
+  assert.ok(winnerMigration.includes("t.paid_at is not null"));
+  assert.ok(winnerMigration.includes("raffle_winner_singleton_check"));
 });
 
 test("la publicación del ganador requiere autenticación administrativa", () => {
-  assert.match(publishWinner, /authData\\.user\\?\\.email\\?\\.toLowerCase\\(\\)!==ADMIN_EMAIL/);
-  assert.match(publishWinner, /admin_publish_raffle_winner/);
-  assert.match(publishWinner, /official_result/);
+  assert.ok(publishWinner.includes("authData.user?.email?.toLowerCase() !== ADMIN_EMAIL"));
+  assert.ok(publishWinner.includes('admin.rpc("admin_publish_raffle_winner"'));
+  assert.ok(publishWinner.includes("official_result"));
 });
 
 test("la página pública recibe el ganador oficial sin exponer teléfono", () => {
-  assert.match(publicInfo, /from\\("raffle_winner"\\)/);
-  assert.match(publicInfo, /public_name/);
-  assert.doesNotMatch(publicInfo, /select\\("full_name,phone"\\)/);
-  assert.match(publicInfo, /winner,/);
+  assert.ok(publicInfo.includes('.from("raffle_winner")'));
+  assert.ok(publicInfo.includes("public_name"));
+  assert.ok(!publicInfo.includes('.select("full_name,phone")'));
+  assert.ok(publicInfo.includes("winner,"));
 });
 
 test("el aviso del ganador es pequeño, temporal y aparece en ambas vistas", () => {
-  assert.match(html, /id="winnerToast"/);
-  assert.match(html, /setTimeout\\(hideWinnerToast,5000\\)/);
-  assert.match(html, /setInterval\\(checkWinnerAnnouncement,15000\\)/);
-  assert.match(html, /ADMIN_PUBLISH_WINNER_URL/);
-  assert.match(html, /payment_status==="confirmed"/);
-  assert.match(html, /showWinnerToast\\(data\\.winner/);
+  assert.ok(html.includes('id="winnerToast"'));
+  assert.ok(html.includes("setTimeout(hideWinnerToast,5000)"));
+  assert.ok(html.includes("setInterval(checkWinnerAnnouncement,15000)"));
+  assert.ok(html.includes("ADMIN_PUBLISH_WINNER_URL"));
+  assert.ok(html.includes('payment_status==="confirmed"'));
+  assert.ok(html.includes("showWinnerToast(data.winner"));
 });

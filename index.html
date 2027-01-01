@@ -414,12 +414,12 @@ function renderTickets(tickets){
  const byNumber=new Map((tickets||[]).map(t=>[Number(t.number),t.status]));
  for(let n=0;n<100;n++){
   const status=byNumber.get(n);
-  const b=document.createElement("button");b.className="ticket "+status+(selectedNumbers.has(n)?" selected":"");b.type="button";b.disabled=!reservationsEnabled||status!=="available";b.textContent=String(n).padStart(2,"0");
+  const b=document.createElement("button");b.className="ticket "+status+(selectedNumbers.has(n)?" selected":"");b.type="button";b.disabled=status!=="available";b.textContent=String(n).padStart(2,"0");
   b.setAttribute("aria-label","Número "+String(n).padStart(2,"0")+" · "+status+(selectedNumbers.has(n)?" · seleccionado":""));
   if(appearanceSettings.visibility==="available_only"&&status!=="available")b.classList.add("ticket-hidden");else if(appearanceSettings.visibility==="muted"&&status!=="available")b.classList.add("muted-unavailable");
   if(status==="reserved")b.title="Reservado · pendiente de pago";
   if(status==="paid")b.title="Pagado · vendido";
-  if(status==="available"&&reservationsEnabled)b.addEventListener("click",()=>selectTicket(n));
+  if(status==="available")b.addEventListener("click",()=>selectTicket(n));
   grid.appendChild(b);
  }
  applyAppearanceSettings();
